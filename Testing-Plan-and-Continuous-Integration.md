@@ -6,5 +6,5 @@ We have written tests that cover the core logic of our project. We use mocking t
 
 We have set up a CI/CD pipeline using GitHub Actions. It automatically runs our tests and lints our code on each push and opened PR. Failing tests or the linter prevents a merge.
 
-**Pipeline steps:**
+### Pipeline steps
 - 

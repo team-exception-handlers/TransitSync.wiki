@@ -13,7 +13,7 @@ Welcome to the TransitSync wiki!
 - [[Architecture]]
 - [[Infrastructure and Tools]]
 - [[Naming Conventions]]
-- [[Testing and Continuous Integration]]
+- [[Testing Plan and Continuous Integration]]
 - [[Security]]
 - [[Performance]]
 - [[Deployment]]

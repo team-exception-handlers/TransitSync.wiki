@@ -9,7 +9,7 @@ List the conventions used across the repository, or link to an established stand
 | Variables and functions | camelCase |
 | Classes and types | PascalCase |
 | Database names |  snake_case |
-| Issues and pull requests | Short descriptive titles. Example: "Update README", "Fix bug"|
+| Issues and pull requests | Short descriptive titles. Example: Update README, Fix bug|
 
 Reference standards:
 - camelCase and PascalCase: https://developer.mozilla.org/en-US/docs/Glossary/Camel_case

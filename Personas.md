@@ -4,7 +4,7 @@ To understand the different people involved in TransitSync, we created four pers
 
 ## Karim Smith — Junior Transit Data Analyst
 
-<img width="1920" height="1080" alt="1" src="https://github.com/user-attachments/assets/e91570b8-1992-4b26-8f03-9f18ae01bd2f" />
+<img width="1800" height="1080" alt="1" src="https://github.com/user-attachments/assets/e91570b8-1992-4b26-8f03-9f18ae01bd2f" />
 
 Karim represents users who work with transit data and simulations. His persona focuses on analyzing data, testing different conditions, and understanding the evidence behind potential transit strategies.
 

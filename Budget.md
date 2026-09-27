@@ -1,5 +1,3 @@
-# Budget
-
 Include estimated costs even when a service is covered by a free tier or credits.
 
 | Item or service | Purpose | Estimated cost | Free tier or credits | Actual cost |

@@ -10,7 +10,7 @@ Karim represents users who work with transit data and simulations. His persona f
 
 ## Sarah Lee — Transit Operations Planner
 
-<img width="1920" height="1080" alt="2" src="https://github.com/user-attachments/assets/3b345af3-5260-40c3-af87-1de429421079" />
+<img width="1920" alt="2" src="https://github.com/user-attachments/assets/3b345af3-5260-40c3-af87-1de429421079" />
 
 Sarah represents users responsible for evaluating and planning transit operations. Her persona focuses on service coordination, passenger impacts, operational risks, and testing strategies under different conditions.
 

@@ -1,8 +1,36 @@
 # Legal and Ethical Issues
 
-Consider privacy, accessibility, environmental effects, discrimination against minority groups, effects on existing jobs or careers, and the consequences of incorrect system recommendations. If an issue is covered on the [[Risks]] page, link to it here.
+TransitSync is an academic research prototype that simulates whether holding trains for REM–Metro transfers could improve passenger travel times. It does not control real transit infrastructure and should not be used as an operational train-control system.
 
-- 
+## Privacy
+
+TransitSync does not intentionally collect personal information, analytics, or user activity.
+
+The project uses public transit data. Names or other identifying information are not recorded.
+
+## Accessibility
+
+Accessibility requirements have not yet been finalized. During development, the team will consider readable text, colour contrast, keyboard-accessible controls, and avoiding reliance on colour alone to communicate information.
+
+## Fairness
+
+Holding a train may help transferring passengers while delaying passengers already onboard. TransitSync therefore compares both benefits and negative effects, including passengers helped or harmed, time saved or lost, missed connections, and overall passenger delay.
+
+Because some inputs are estimated or uncertain, results may not represent all passengers or operating conditions equally. Important values will therefore be labelled as measured, published, estimated, or assumed.
+
+## Incorrect recommendations
+
+Simulation results may be inaccurate because of incomplete data, assumptions, prediction errors, or conditions that are not modelled.
+
+A poor recommendation could unnecessarily delay passengers, fail to protect a useful connection, or cause downstream delays. Results should therefore be treated as research outputs rather than real-world operating instructions.
+
+## Environmental and employment effects
+
+The prototype itself has minimal environmental impact beyond normal computing resources. Real-world train holding could affect energy use and operating efficiency, but this is outside the scope of the project.
+
+TransitSync is intended to support transit planners and operators, not replace them. Human professionals would remain responsible for real operational decisions.
+
+See also the [Risks](https://github.com/Gur-Lal/TransitSync/wiki/Risks) page.
 
 ## Agreements and documents
 - Signed IP opt-out: [Link when available](link)

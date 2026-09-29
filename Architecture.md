@@ -158,7 +158,218 @@ flowchart TB
 ```
 ## Domain model and class diagrams
 
-_main domain classes and their relationships. Individual stories may link to more detailed diagrams._
+```mermaid
+classDiagram
+    %% Core Transit Network Topology
+    class TransitNetwork {
+        +String name
+        +getStations() List~Station~
+        +getLines() List~Line~
+    }
+
+    class Line {
+        +String name
+        +String operator
+        +HeadwaySchedule schedule
+    }
+
+    class Station {
+        +String name
+        +String type
+    }
+
+    class Platform {
+        +String lineName
+        +String direction
+        +List~Passenger~ waitingQueue
+    }
+
+    class TransferCorridor {
+        +int throughputLimitPerMin
+        +int queueCapacity
+        +Distribution walkingTimeDist
+        +processMovement(TransferBurst)
+    }
+
+    %% Simulation Entities
+    class Train {
+        +String id
+        +int capacity
+        +int onboardLoad
+        +float currentDelay
+        +float layoverSlack
+        +board(List~Passenger~)
+        +alight() List~Passenger~
+    }
+
+    class Passenger {
+        +String id
+        +String origin
+        +String destination
+        +float walkingSpeed
+        +String connectionStatus
+    }
+
+    class TransferBurst {
+        +float arrivalTime
+        +int groupSize
+        +generateArrivals()
+    }
+
+    class PassengerEventRecord {
+        +String passengerId
+        +String eventType
+        +float timestamp
+    }
+
+    %% Decision Engine & Strategies
+    class DecisionController {
+        <<interface>>
+        +evaluate(obs: ObservationSnapshot) HoldAction
+    }
+
+    class NoControlBaseline {
+        +evaluate(obs: ObservationSnapshot) HoldAction
+    }
+
+    class HeadwayRegulator {
+        +float targetHeadway
+        +evaluate(obs: ObservationSnapshot) HoldAction
+    }
+
+    class PredictiveConnectionProtector {
+        +evaluate(obs: ObservationSnapshot) HoldAction
+        -calculateBreakEven() float
+    }
+
+    class RollingHorizonController {
+        +evaluate(obs: ObservationSnapshot) HoldAction
+        -evaluateDownstreamImpact() float
+    }
+
+    class ConstraintEnforcer {
+        +List~OperatingRule~ rules
+        +validate(action: HoldAction) HoldAction
+    }
+
+    class OperatingRule {
+        +String ruleName
+        +float threshold
+        +isViolated(action: HoldAction) bool
+    }
+
+    class ObservationSnapshot {
+        +float simulatedTime
+        +List~TrainState~ trains
+        +List~PlatformState~ platforms
+        +applyHorizonError()
+    }
+
+    %% Analytics & Audit
+    class RunManifest {
+        +String seed
+        +String codeVersion
+        +ParameterSet parameters
+    }
+
+    class DecisionAuditLog {
+        +float timestamp
+        +String reason
+        +HoldAction requestedAction
+        +HoldAction appliedAction
+    }
+
+    class PairedComparisonResult {
+        +computeDifferences()
+        +getHelpedVsHarmed()
+    }
+
+    %% Structural Relationships (Network)
+    TransitNetwork "1" *-- "*" Line : contains
+    TransitNetwork "1" *-- "*" Station : contains
+    Line "1" *-- "*" Train : operates
+    Station "1" *-- "*" Platform : contains
+    Station "1" *-- "1..*" TransferCorridor : contains
+    Platform "2" <-- "1" TransferCorridor : connects
+
+    %% Dynamic Relationships (Simulation)
+    Train "1" o-- "*" Passenger : carries
+    Platform "1" o-- "*" Passenger : waits at
+    TransferBurst "*" --> "1" Train : triggered by
+    Passenger "1" *-- "*" PassengerEventRecord : generates
+
+    %% Strategy Pattern (Decision Engine)
+    DecisionController <|.. NoControlBaseline
+    DecisionController <|.. HeadwayRegulator
+    DecisionController <|.. PredictiveConnectionProtector
+    DecisionController <|.. RollingHorizonController
+
+    DecisionController ..> ObservationSnapshot : reads
+    DecisionController --> ConstraintEnforcer : submits action to
+    ConstraintEnforcer "1" *-- "*" OperatingRule : enforces
+
+    %% Data & Audit Relationships
+    RunManifest "1" *-- "*" DecisionAuditLog : records
+    PairedComparisonResult --> "2" RunManifest : compares
+```
+## Sequence Diagram (Train Arrival and Hold Evaluation)
+sequenceDiagram
+    autonumber
+    
+    participant EQ as SimPy EventQueue
+    participant TR as Train
+    participant PL as Transfer Corridor
+    participant OB as Observation Builder
+    participant DC as Decision Controller
+    participant CE as Constraint Enforcer
+
+    %% 1. Train Arrival & Passenger Generation
+    EQ->>TR: trigger(ArrivalEvent)
+    activate TR
+    TR->>PL: generateTransferBurst(alightingPassengers)
+    activate PL
+    Note right of PL: Applies right-skewed walking time<br/>distribution & corridor throughput limits
+    PL-->>TR: passengers queued
+    deactivate PL
+    
+    %% 2. Pre-Departure Evaluation
+    Note over EQ,TR: Calculated dwell time elapses...
+    EQ->>TR: trigger(ScheduledDepartureEvent)
+    
+    TR->>OB: requestState()
+    activate OB
+    Note right of OB: Captures immutable state &<br/>applies prediction error<br/>scaled by time horizon
+    OB-->>DC: pass ObservationSnapshot
+    deactivate OB
+    
+    %% 3. Strategy Execution (Break-Even Logic)
+    activate DC
+    Note right of DC: Evaluates candidate hold lengths:<br/>Calculates (Time Saved for Connections)<br/>vs (Time Lost by Onboard Passengers)
+    DC-->>CE: submit proposed HoldAction(duration)
+    deactivate DC
+    
+    %% 4. Constraint & Safety Rule Enforcement
+    activate CE
+    Note right of CE: Evaluates against Operating Rules:<br/>1. Max Hold Cap<br/>2. Minimum Safe Headway Gap<br/>3. One-Hop (Anti-Cascading) Rule
+    
+    alt Action breaks rules but is clampable
+        CE-->>TR: return Clamped HoldAction (reduced duration)
+    else Action violates strict constraints
+        CE-->>TR: return Refused (duration = 0)
+    else Action within limits
+        CE-->>TR: return Approved HoldAction
+    end
+    deactivate CE
+    
+    %% 5. Simulation State Update
+    alt duration > 0
+        Note left of TR: Train sets internal "delayed by system" flag
+        TR->>EQ: reschedule(DepartureEvent, currentTime + duration)
+    else duration == 0
+        TR->>TR: execute departure()
+        TR->>EQ: schedule(ArrivalEvent, nextStation)
+    end
+    deactivate TR
 
 ## Architecture changes
 

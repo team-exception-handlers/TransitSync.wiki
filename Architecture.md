@@ -313,8 +313,10 @@ classDiagram
     PairedComparisonResult --> "2" RunManifest : compares
 ```
 ## Sequence Diagram (Train Arrival and Hold Evaluation)
+```mermaid
 sequenceDiagram
-    autonumber
+...    
+autonumber
     
     participant EQ as SimPy EventQueue
     participant TR as Train

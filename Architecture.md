@@ -315,9 +315,7 @@ classDiagram
 ## Sequence Diagram (Train Arrival and Hold Evaluation)
 ```mermaid
 sequenceDiagram
-...    
-autonumber
-    
+...        
     participant EQ as SimPy EventQueue
     participant TR as Train
     participant PL as Transfer Corridor

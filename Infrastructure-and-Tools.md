@@ -129,6 +129,7 @@
 
 
 ***
+```mermaid
 flowchart TB
     %% External Data Source
     subgraph Ingestion ["External Data & Ingestion Pipeline"]
@@ -216,3 +217,4 @@ flowchart TB
     ORCHESTRATOR -->|Initialize Paired Runs (Master Seed)| Core
     METRIC_CALC -->|Aggregated Results & Decision Logs| ROUTER
     ROUTER -->|Payloads: Frame Events, Metrics, Audit Data| ZUSTAND
+```

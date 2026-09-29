@@ -315,7 +315,6 @@ classDiagram
 ## Sequence Diagram (Train Arrival and Hold Evaluation)
 ```mermaid
 sequenceDiagram
-...        
     participant EQ as SimPy EventQueue
     participant TR as Train
     participant PL as Transfer Corridor
@@ -323,22 +322,24 @@ sequenceDiagram
     participant DC as Decision Controller
     participant CE as Constraint Enforcer
 
-    %% 1. Train Arrival & Passenger Generation
+    autonumber
+
+    %% 1. Train Arrival and Passenger Generation
     EQ->>TR: trigger(ArrivalEvent)
     activate TR
     TR->>PL: generateTransferBurst(alightingPassengers)
     activate PL
-    Note right of PL: Applies right-skewed walking time<br/>distribution & corridor throughput limits
+    Note right of PL: Applies right-skewed walking time<br/>distribution and corridor throughput limits
     PL-->>TR: passengers queued
     deactivate PL
     
     %% 2. Pre-Departure Evaluation
-    Note over EQ,TR: Calculated dwell time elapses...
+    Note over EQ,TR: Calculated dwell time elapses
     EQ->>TR: trigger(ScheduledDepartureEvent)
     
     TR->>OB: requestState()
     activate OB
-    Note right of OB: Captures immutable state &<br/>applies prediction error<br/>scaled by time horizon
+    Note right of OB: Captures immutable state and<br/>applies prediction error<br/>scaled by time horizon
     OB-->>DC: pass ObservationSnapshot
     deactivate OB
     
@@ -348,9 +349,9 @@ sequenceDiagram
     DC-->>CE: submit proposed HoldAction(duration)
     deactivate DC
     
-    %% 4. Constraint & Safety Rule Enforcement
+    %% 4. Constraint and Safety Rule Enforcement
     activate CE
-    Note right of CE: Evaluates against Operating Rules:<br/>1. Max Hold Cap<br/>2. Minimum Safe Headway Gap<br/>3. One-Hop (Anti-Cascading) Rule
+    Note right of CE: Evaluates against Operating Rules:<br/>1. Max Hold Cap<br/>2. Minimum Safe Headway Gap<br/>3. One-Hop Anti-Cascading Rule
     
     alt Action breaks rules but is clampable
         CE-->>TR: return Clamped HoldAction (reduced duration)
@@ -363,13 +364,14 @@ sequenceDiagram
     
     %% 5. Simulation State Update
     alt duration > 0
-        Note left of TR: Train sets internal "delayed by system" flag
+        Note left of TR: Train sets internal delayed-by-system flag
         TR->>EQ: reschedule(DepartureEvent, currentTime + duration)
     else duration == 0
         TR->>TR: execute departure()
         TR->>EQ: schedule(ArrivalEvent, nextStation)
     end
     deactivate TR
+```
 
 ## Architecture changes
 

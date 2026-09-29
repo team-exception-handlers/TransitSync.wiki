@@ -95,8 +95,67 @@ flowchart TB
 ```
 ## System layers
 
-_responsibility of each layer._
+```mermaid
+flowchart TB
+    %% Presentation Layer
+    subgraph Presentation ["Presentation Layer (Client-Side)"]
+        direction LR
+        VIEWS["React Views & Playback Controls"]
+        STORE["Zustand Global Store"]
+        RENDER["PixiJS / D3.js Renderers"]
+        
+        VIEWS ~~~ STORE ~~~ RENDER
+    end
 
+    %% Application Layer
+    subgraph Application ["Application / Service Layer (API)"]
+        direction LR
+        ROUTER["FastAPI Route Handlers"]
+        ORCHESTRATOR["Scenario & Run Orchestrator"]
+        COMPARATOR["Paired Run Comparator"]
+        
+        ROUTER ~~~ ORCHESTRATOR ~~~ COMPARATOR
+    end
+
+    %% Domain Layer (Pure Python)
+    subgraph Domain ["Domain Layer (Core Business Logic - Pure Python)"]
+        direction TB
+        
+        subgraph Sim ["Simulation Sub-domain"]
+            DES["SimPy Event Loop"]
+            ENTITIES["Train & Passenger Entities"]
+        end
+        
+        subgraph Dec ["Decision Sub-domain"]
+            STRAT["Holding Strategies & Break-Even Logic"]
+            RULES["Safety Constraints (Min Gap, Hold Caps)"]
+        end
+        
+        subgraph Stat ["Statistics Sub-domain"]
+            CRN["CRN Stream Manager"]
+            METRICS["Metric Aggregation"]
+        end
+    end
+
+    %% Infrastructure Layer
+    subgraph Infrastructure ["Infrastructure & Persistence Layer"]
+        direction LR
+        GTFS["GTFS Feed Parsers"]
+        ORM["SQLAlchemy ORM Repositories"]
+        DB[("PostgreSQL Database")]
+        
+        GTFS ~~~ ORM ~~~ DB
+    end
+
+    %% Cross-Layer Dependencies
+    Presentation -->|"HTTP / REST / JSON"| Application
+    Application -->|"Instantiates & Executes"| Domain
+    Application -->|"Data Access & Storage"| Infrastructure
+    
+    %% Note to illustrate Dependency Inversion / Isolation
+    classDef pureDomain fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
+    class Domain pureDomain;
+```
 ## Domain model and class diagrams
 
 _main domain classes and their relationships. Individual stories may link to more detailed diagrams._

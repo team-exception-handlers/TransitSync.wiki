@@ -1,7 +1,3 @@
-# Infrastructure and Tools
-
-Each library, framework, database, service, and development tool used by the project.
-
 <table>
   <thead>
     <tr>
@@ -13,7 +9,6 @@ Each library, framework, database, service, and development tool used by the pro
     </tr>
   </thead>
   <tbody>
-    <!-- Simulation Engine & Math Logic -->
     <tr>
       <td rowspan="4"><strong>Simulation Engine & Math Logic (Backend)</strong></td>
       <td><strong>Python</strong></td>
@@ -39,8 +34,6 @@ Each library, framework, database, service, and development tool used by the pro
       <td>Efficiently groups passenger records into time buckets, computes median/95th percentiles, and handles helped-versus-harmed group classifications.</td>
       <td><a href="https://pandas.pydata.org/">pandas.pydata.org</a> (v2.2+)</td>
     </tr>
-
-    <!-- Backend API & Validation -->
     <tr>
       <td rowspan="2"><strong>Backend API & Data Validation</strong></td>
       <td><strong>FastAPI</strong></td>
@@ -54,8 +47,6 @@ Each library, framework, database, service, and development tool used by the pro
       <td>Automatically validates simulation input parameters (e.g., maximum hold caps, headway ranges) and returns structured errors before simulation execution.</td>
       <td><a href="https://docs.pydantic.dev/">docs.pydantic.dev</a> (v2.9+)</td>
     </tr>
-
-    <!-- Frontend Core & State -->
     <tr>
       <td rowspan="2"><strong>Frontend Framework & State</strong></td>
       <td><strong>React (with TypeScript)</strong></td>
@@ -69,8 +60,6 @@ Each library, framework, database, service, and development tool used by the pro
       <td>Provides lightweight, boilerplate-free state management to synchronize the shared simulation clock, scrubbing, rewinding, and variable playback speeds (0.5x, 2x, 10x) across side-by-side views.</td>
       <td><a href="https://zustand-demo.pmnd.rs/">zustand-demo.pmnd.rs</a> (v4.5+)</td>
     </tr>
-
-    <!-- Visualization & Reporting -->
     <tr>
       <td rowspan="4"><strong>Visualization & Reporting</strong></td>
       <td><strong>PixiJS</strong></td>
@@ -96,8 +85,6 @@ Each library, framework, database, service, and development tool used by the pro
       <td>Captures rendered comparison charts and distribution graphs into high-resolution image downloads directly from the user interface.</td>
       <td><a href="https://html2canvas.hertzen.com/">html2canvas.hertzen.com</a> (v1.4+)</td>
     </tr>
-
-    <!-- Database & Persistence -->
     <tr>
       <td rowspan="2"><strong>Database & Persistence</strong></td>
       <td><strong>PostgreSQL</strong></td>
@@ -111,8 +98,6 @@ Each library, framework, database, service, and development tool used by the pro
       <td>Integrates PostgreSQL with FastAPI models cleanly, allowing typed queries and straightforward schema migrations.</td>
       <td><a href="https://www.sqlalchemy.org/">sqlalchemy.org</a> (v2.0+)</td>
     </tr>
-
-    <!-- Testing & Quality Assurance -->
     <tr>
       <td rowspan="2"><strong>Testing & Verification</strong></td>
       <td><strong>Pytest & Hypothesis</strong></td>
@@ -126,8 +111,6 @@ Each library, framework, database, service, and development tool used by the pro
       <td>Automates browser workflows to verify playback controls, parameter inputs, scenario comparisons, and error state handling.</td>
       <td><a href="https://playwright.dev/">playwright.dev</a> (v1.47+)</td>
     </tr>
-
-    <!-- DevOps & CI/CD -->
     <tr>
       <td rowspan="2"><strong>DevOps & CI/CD</strong></td>
       <td><strong>Docker & Docker Compose</strong></td>

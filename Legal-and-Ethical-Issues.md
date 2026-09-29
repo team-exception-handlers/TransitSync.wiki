@@ -14,21 +14,21 @@ Accessibility requirements have not yet been finalized. During development, the 
 
 ## Fairness
 
-Holding a train may help transferring passengers while delaying passengers already onboard. TransitSync therefore compares both benefits and negative effects, including passengers helped or harmed, time saved or lost, missed connections, and overall passenger delay.
+It is possible that holding a train may help passengers that are transferring while also delaying the passengers that are already onboard. Therefore, TransitSync compares both the benefits and the negative effects, including the passengers that were helped or harmed, the time saved or lost, missed connections, and overall passenger delay.
 
-Because some inputs are estimated or uncertain, results may not represent all passengers or operating conditions equally. Important values will therefore be labelled as measured, published, estimated, or assumed.
+Because some of the inputs are estimated or uncertain, the results may not entirely represent all passengers or operating conditions equally. Important values will therefore be labelled as measured, published, estimated, or assumed.
 
 ## Incorrect recommendations
 
-Simulation results may be inaccurate because of incomplete data, assumptions, prediction errors, or conditions that are not modelled.
+The results from the simulation may not be entirely inaccurate because of data that is incomplete, assumptions, prediction errors, or conditions that are not modelled.
 
-A poor recommendation could unnecessarily delay passengers, fail to protect a useful connection, or cause downstream delays. Results should therefore be treated as research outputs rather than real-world operating instructions.
+It is possible for poor recommendations to unnecessarily delay passengers, fail to protect a useful connection, or can even cause downstream delays. Therefore, the results should  be treated as research outputs instead of real-world operating instructions.
 
 ## Environmental and employment effects
 
-The prototype itself has minimal environmental impact beyond normal computing resources. Real-world train holding could affect energy use and operating efficiency, but this is outside the scope of the project.
+The prototype itself does not have environmental impact beyond the normal computing resources. However, train holding in the real world could affect the energy use and the operating efficiency, but this is not inside the scope of the project.
 
-TransitSync is intended to support transit planners and operators, not replace them. Human professionals would remain responsible for real operational decisions.
+TransitSync intends to support both transit planners and operators, and does not seek to replace them. Human professionals would therefore remain responsible for the real operational decisions.
 
 See also the [Risks](https://github.com/Gur-Lal/TransitSync/wiki/Risks) page.
 

@@ -11,4 +11,4 @@ All pull requests to the main branch will by policy be required to be reviewed a
 We will set up a CI/CD pipeline using GitHub Actions. It will automatically run our tests and lint our code on each push and opened PR. Any failing test or failing the lint check will prevent merging.
 
 ### Pipeline steps
-- 
+- To be filled out once available

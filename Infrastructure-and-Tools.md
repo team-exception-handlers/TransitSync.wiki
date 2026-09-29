@@ -132,7 +132,7 @@
 ```mermaid
 flowchart TB
     %% External Data Source
-    subgraph Ingestion ["External Data & Ingestion Pipeline"]
+    subgraph Ingestion ["External Data and Ingestion Pipeline"]
         GTFS_DATA["Public GTFS Feeds<br/>(STM Metro & CDPQ REM)"]
         GTFS_PARSER["GTFS Parser & Schedule Ingestion<br/>(Static Timetables, Headways, Track Topology)"]
         GTFS_DATA --> GTFS_PARSER
@@ -207,14 +207,16 @@ flowchart TB
     subgraph DB ["Persistence Tier (PostgreSQL)"]
         ORM["SQLAlchemy ORM Layer"]
         POSTGRES[("PostgreSQL Database<br/>- Saved Scenarios & Presets<br/>- Run Manifests & Seeds<br/>- Decision Audit Logs<br/>- Precomputed Sweeps")]
-        ORM <--> POSTGRES
+        ORM --- POSTGRES
     end
 
     %% Inter-Tier Connections
     GTFS_PARSER -->|Seed Initial Timetables| ORM
-    UI <-->|HTTP / JSON (Run Requests & Config)| ROUTER
-    ORCHESTRATOR <-->|CRUD Scenarios & Fetch Manifests| ORM
-    ORCHESTRATOR -->|Initialize Paired Runs (Master Seed)| Core
+    UI -->|"HTTP / JSON (Run Requests & Config)"| ROUTER
+    ROUTER -->|"HTTP / JSON (Responses)"| UI
+    ORCHESTRATOR -->|"CRUD Operations"| ORM
+    ORM -->|"Manifests & Config"| ORCHESTRATOR
+    ORCHESTRATOR -->|Initialize Paired Runs with Master Seed| Core
     METRIC_CALC -->|Aggregated Results & Decision Logs| ROUTER
     ROUTER -->|Payloads: Frame Events, Metrics, Audit Data| ZUSTAND
 ```

@@ -2,11 +2,9 @@
 
 ## User consent
 
-TransitSync is a publicly accessible academic research prototype.
+TransitSync is an public academic research prototype and therefore free for anyone to access. Users do not need to provide personal information in order to use the app. It does not purposefully track usage of the app (i.e., "analytics") or record user activity.
 
-Users do not need to provide personal information to use the application. TransitSync does not intentionally collect analytics, tracking information, or user activity.
-
-Measurements used during the project are anonymous. Names or other identifying information are not recorded.
+All data measurements taken by our team during this research project are completely anonymous. No names or identifying information was recorded.
 
 Current testing focuses on software testing using Jest, mocking, and GitHub Actions rather than human-participant studies.
 
@@ -14,17 +12,17 @@ If human-participant testing is introduced later, participants will be informed 
 
 ## End-user license agreement
 
-TransitSync is an academic research and simulation tool. It is not a real train-control system and should not be used to make live transit operating decisions.
+TransitSync is intended as an academic research tool. Users should not use this program to make live decisions about transit operation.
 
-Simulation results depend on public data, measurements, estimates, assumptions, and simplified models. Results are therefore not guaranteed to accurately represent real STM, REM, or other transit operations.
+Results generated in simulations with TransitSync are based upon available public data, measurements, estimates, assumptions, and simplified models. Therefore, results may or may not accurately reflect how actual STM, REM, or other transit operations occur.
 
-Users should treat recommendations and holding times as research outputs only. Real operational decisions require validation by qualified transit professionals.
+Recommendations, such as holding times made by TransitSync should only be viewed as research outputs. Qualified transit professionals must validate all operational decisions made using information produced by TransitSync.
 
-TransitSync is provided **"as is"**, without warranty. The development team is not responsible for consequences resulting from reliance on the prototype or its outputs.
+TransitSync is being provided "as is", and without warranty. The developers of TransitSync are not liable for any damage arising out of reliance on the prototype or output of TransitSync.
 
 TransitSync is an independent academic project and is not an official product or service of the STM, REM, CDPQ Infra, or Concordia University.
 
-The source code is provided under the **MIT License**.
+All source code is available under the **MIT License**.
 
 ## Related documents
 

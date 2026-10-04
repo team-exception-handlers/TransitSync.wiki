@@ -33,7 +33,6 @@ TransitSync intends to support both transit planners and operators, and does not
 See also the [Risks](https://github.com/Gur-Lal/TransitSync/wiki/Risks) page.
 
 ## Agreements and documents
-- Signed IP opt-out: [Link when available](link)
 - Software license: [Link to LICENSE](link)
 - Signed stakeholder agreement: [Link when available](link)
 - NDA, if applicable: [Link when available](link)

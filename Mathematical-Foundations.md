@@ -111,8 +111,6 @@ Passenger generation in the simulation engine. Transferring passengers are creat
 
 A regression test asserts that arrivals remain non-uniform. A later simplification to a constant rate would run without error and return plausible values while removing the effect under study.
 
-**Implemented in:** US-1.3 — *Passenger generation and transfer arrivals*, task *Implement pulsed transfer arrivals*.
-
 ---
 
 ## 3. Probability distributions and parameter fitting
@@ -187,9 +185,93 @@ Fitted once from the field measurements and archived schedule data, then written
  
 That separation matters for reproducibility: a run from November and a run from March give the same answer because the parameters are a committed file rather than something recalculated from data that may have changed.
  
-**Implemented in:**
-- US-1.2 — *Train movement and delay propagation*, task *Implement run time sampling*
-- US-1.3 — *Passenger generation and transfer arrivals*, tasks *Fit walking time distribution from field data* and *Implement walking time sampling*
-Until the fit is done, the simulation uses a placeholder distribution labelled as assumed, and swapping in the real one is a configuration change.
- 
 ---
+
+## 4. Dwell time model
+ 
+**Concept:** Linear regression with a non-linear congestion term
+ 
+### The observation
+ 
+A train's dwell at a platform is not fixed. It grows with the number of people getting on and off, because boarding takes time. As the train fills up, it grows faster still, because people inside have to shuffle to make room and the doorways congest.
+ 
+That second effect is what turns a small delay into a large one. A late train collects a bigger crowd, so it dwells longer, so it falls further behind, so it collects an even bigger crowd at the next stop.
+ 
+### General form
+ 
+Multiple linear regression expresses a result as a base value plus a weighted contribution from each input:
+ 
+$$y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \dots + \varepsilon$$
+ 
+Each $\beta$ says how much that input contributes per unit.
+ 
+### Our form
+ 
+We use that structure, with one additional term that grows without limit as the train approaches capacity:
+ 
+$$d = d_{\min} + \beta_b B + \beta_a A + \gamma \cdot \frac{B}{1 - \rho}$$
+ 
+| Symbol | Meaning |
+|---|---|
+| $d$ | dwell time at this stop |
+| $d_{\min}$ | minimum dwell regardless of passenger volume |
+| $B, A$ | passengers boarding and alighting |
+| $\rho$ | current load as a fraction of capacity |
+| $\gamma$ | congestion coefficient |
+ 
+The final term is the important one. When the train is nearly empty, $\rho$ is close to zero and the term is small. As $\rho$ approaches one, the denominator approaches zero and the term grows sharply.
+ 
+### Why the non-linear term matters
+ 
+Without it, dwell would grow in a straight line with boarding count and holding would look cheaper than it is. The whole feedback loop that produces bunching would be absent from the model, and a holding strategy would appear to carry no downstream risk.
+ 
+The coefficients $\beta_b$, $\beta_a$ and $\gamma$ come from published transit research rather than our own measurement, and are labelled accordingly in the parameter provenance system.
+ 
+### Where we use it
+ 
+Train movement in the simulation engine. Dwell is recalculated at every stop from the actual boarding and alighting counts produced by the passenger model.
+
+---
+
+## 5. Queueing at the transfer corridor
+ 
+**Concept:** Deterministic queueing; cumulative arrival and departure curves
+ 
+### The observation
+ 
+The transfer corridor only admits so many people per minute. When a large group arrives at once, the excess has to wait rather than passing through instantly. This is why a crowded transfer takes longer than an empty one even though the walking distance is identical.
+ 
+### General form
+ 
+Queueing can be analysed by plotting two running totals against time: $A(t)$, how many people have arrived at the bottleneck so far, and $D(t)$, how many have passed through.
+ 
+$$Q(t) = A(t) - D(t)$$
+ 
+The vertical gap between the two curves is the queue length. The horizontal gap is how long a given person waited.
+ 
+Little's law gives the related steady-state result, that average queue length equals arrival rate times average wait:
+ 
+$$L = \lambda W$$
+ 
+### Our form
+ 
+Because we simulate individuals rather than averages, we do not need a statistical queueing model. We track the two curves directly, with the departure curve limited by the corridor's capacity:
+ 
+$$D(t) \text{ has slope} \leq C$$
+ 
+$$Q(t) = A(t) - D(t)$$
+ 
+$$\text{Delay}(k) = D^{-1}(k) - A^{-1}(k)$$
+ 
+| Symbol | Meaning |
+|---|---|
+| $A(t)$ | cumulative arrivals at the bottleneck |
+| $D(t)$ | cumulative departures through it |
+| $C$ | corridor capacity in passengers per minute |
+| $k$ | an individual passenger |
+ 
+$D^{-1}(k)$ is the time passenger $k$ got through, and $A^{-1}(k)$ is the time they arrived, so the difference is their queueing delay.
+ 
+### Where we use it
+ 
+Passenger movement between platforms. The capacity $C$ is measured on site at each interchange, as described in the field data collection plan.

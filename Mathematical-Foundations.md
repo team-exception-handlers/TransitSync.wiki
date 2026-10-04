@@ -110,3 +110,86 @@ The position of that maximum is determined by the shape of $F$, which is why the
 Passenger generation in the simulation engine. Transferring passengers are created as a batch on each train arrival event and spread over time according to their sampled walking times.
 
 A regression test asserts that arrivals remain non-uniform. A later simplification to a constant rate would run without error and return plausible values while removing the effect under study.
+
+**Implemented in:** US-1.3 — *Passenger generation and transfer arrivals*, task *Implement pulsed transfer arrivals*.
+
+---
+
+## 3. Probability distributions and parameter fitting
+ 
+**Concept:** Log-normal and gamma distributions; maximum likelihood estimation
+ 
+### The problem
+ 
+Section 2 established that the model needs $F$, the distribution of walking times. The field sessions give us counts in 15-second blocks, which is essentially a bar chart: how many people arrived in each window.
+ 
+A bar chart is not enough. The simulation needs to pick a walking time for each individual passenger, including values that fall between the blocks we measured, and values in the tail where we only saw one or two people. So we fit a smooth curve to the bars and draw from that instead.
+ 
+The same applies to run times between stations and dwell times at platforms. In every case the spread matters as much as the average, since the spread is what decides how many extra passengers a longer hold catches.
+ 
+### Choosing a distribution
+ 
+Walking times have two properties that rule out most options.
+ 
+**There is a minimum.** Nobody walks the corridor faster than some floor value. Times below that are impossible, not just unlikely.
+ 
+**The slow side has a longer tail than the fast side.** Most people cluster near a typical time, but some take much longer: luggage, checking signage, waiting behind people on an escalator. There is no equivalent on the fast side, because walking speed has a limit.
+ 
+A normal distribution has neither property. It is symmetric and has no floor, so it would allow negative walking times and would underestimate how many slow walkers there are. Since slow walkers are exactly the people a hold rescues, that error would make holding look less useful than it is.
+ 
+The **log-normal** and **gamma** families both start at zero and have a longer tail on the right, which makes them the sensible candidates. We fit both and compare.
+ 
+### General form
+ 
+Once we have picked a family, we need its parameters. A log-normal distribution is described by two numbers, $\mu$ and $\sigma$. Different values give different curve shapes, and we want the pair that best matches what we observed.
+ 
+**Maximum likelihood estimation** finds them by asking a simple question: for which parameter values would our observed data have been most likely to happen?
+ 
+For a candidate set of parameters $\theta$, we multiply together how likely each individual observation was:
+ 
+$$L(\theta) = \prod_i f(x_i ; \theta)$$
+ 
+$$\hat{\theta} = \arg\max_\theta L(\theta)$$
+ 
+In practice we take the logarithm first, which turns the product into a sum:
+ 
+$$\hat{\theta} = \arg\max_\theta \sum_i \log f(x_i ; \theta)$$
+ 
+This gives the same answer and avoids a practical problem: multiplying hundreds of small numbers together drives the result to zero, while adding their logarithms does not.
+ 
+### Our form
+ 
+$$T_{\text{walk}} \sim \text{Lognormal}(\mu, \sigma^2)$$
+ 
+$$\hat{\mu}, \hat{\sigma} = \arg\max \sum_i \log f(t_i ; \mu, \sigma)$$
+ 
+| Symbol | Meaning |
+|---|---|
+| $T_{\text{walk}}$ | walking time for one transferring passenger |
+| $t_i$ | observed walking times from field measurement |
+| $\mu, \sigma$ | parameters of the fitted distribution |
+ 
+The observations come from the field sessions. Since arrivals are recorded in 15-second blocks rather than timed individually, each block contributes its count at the midpoint of the block, and we fit to that.
+ 
+### Checking the fit
+ 
+Fitting always returns parameters, even when the family we chose was the wrong one. So the fit has to be checked rather than trusted.
+ 
+**Q–Q plot.** Plots our observed values against what the fitted curve predicts. A good fit gives points lying close to a straight diagonal line. A curve means the family is wrong. Points drifting off only at the right-hand end mean the tail is poorly captured, which matters more here than it usually would.
+ 
+**Kolmogorov–Smirnov test.** Measures the biggest gap between our data and the fitted curve, and tells us whether a gap that size is plausible if the fit were correct.
+ 
+We fit both log-normal and gamma, compare these two checks, and record which one we chose and why.
+ 
+### Where we use it
+ 
+Fitted once from the field measurements and archived schedule data, then written into the configuration file. The simulation reads those parameters and samples from them. No fitting happens while the simulation runs.
+ 
+That separation matters for reproducibility: a run from November and a run from March give the same answer because the parameters are a committed file rather than something recalculated from data that may have changed.
+ 
+**Implemented in:**
+- US-1.2 — *Train movement and delay propagation*, task *Implement run time sampling*
+- US-1.3 — *Passenger generation and transfer arrivals*, tasks *Fit walking time distribution from field data* and *Implement walking time sampling*
+Until the fit is done, the simulation uses a placeholder distribution labelled as assumed, and swapping in the real one is a configuration change.
+ 
+---

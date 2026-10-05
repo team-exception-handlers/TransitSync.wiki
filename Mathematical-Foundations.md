@@ -91,7 +91,7 @@ The term $s$ excludes passengers who would have made the connection without any 
 
 ### Where F comes from
 
-$F$ is the only term in this formula that we measure directly. $M$ is treated as a swept parameter, since transfer volumes are not published, and $s$ follows from the simulated schedule.
+**$F$ is measured** from the field sessions. **$s$ is computed** from the simulated schedule. **$M$ is swept**: transfer volumes are not published, so rather than guessing a value we run the simulation across the whole plausible range, at 40 transferring passengers, then 60, then 80, and report how the answer changes.
 
 The field sessions exist to estimate $F$. At each interchange, arrivals onto the connecting platform are counted in 15-second blocks for six minutes after each train arrival. Repeated across roughly ten trains per session and across time bands, this produces the empirical shape of the walk, from which a continuous distribution is fitted by maximum likelihood (section 3).
 

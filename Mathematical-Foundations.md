@@ -89,7 +89,7 @@ $$N(h) = M \cdot F(h + s)$$
 
 The term $s$ excludes passengers who would have made the connection without any hold, so $N(h)$ counts only the additional passengers the hold brings in.
 
-### Where F comes from
+### Where the values come from
 
 **$F$ is measured** from the field sessions. **$s$ is computed** from the simulated schedule. **$M$ is swept**: transfer volumes are not published, so rather than guessing a value we run the simulation across the whole plausible range, at 40 transferring passengers, then 60, then 80, and report how the answer changes.
 

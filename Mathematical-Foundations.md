@@ -142,6 +142,8 @@ The **log-normal** and **gamma** families both start at zero and have a longer t
 Once we have picked a family, we need its parameters. A log-normal distribution is described by two numbers, $\mu$ and $\sigma$. Different values give different curve shapes, and we want the pair that best matches what we observed.
  
 **Maximum likelihood estimation** finds them by asking a simple question: for which parameter values would our observed data have been most likely to happen?
+
+This means we try different values for the distribution parameters and choose the ones that make our observed walking-time data most likely.
  
 For a candidate set of parameters $\theta$, we multiply together how likely each individual observation was:
  
@@ -272,6 +274,8 @@ The transfer corridor only admits so many people per minute. When a large group 
 Queueing can be analysed by plotting two running totals against time: $A(t)$, how many people have arrived at the bottleneck so far, and $D(t)$, how many have passed through.
  
 $$Q(t) = A(t) - D(t)$$
+
+$$\text{People waiting} = \text{people who have arrived} - \text{people who have already gotten through}$$
  
 The vertical gap between the two curves is the queue length. The horizontal gap is how long a given person waited.
  

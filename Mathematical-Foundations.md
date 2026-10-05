@@ -275,3 +275,57 @@ $D^{-1}(k)$ is the time passenger $k$ got through, and $A^{-1}(k)$ is the time t
 ### Where we use it
  
 Passenger movement between platforms. The capacity $C$ is measured on site at each interchange, as described in the field data collection plan.
+
+---
+
+## 6. Delay propagation and recovery
+
+**Concept:** Recurrence relation with a maximum operator; saturating absorption
+
+### The observation
+
+Two mechanisms determine how a delay spreads along a line.
+
+The first is the minimum safe separation between consecutive trains. A train cannot close the gap to the one ahead of it, so if that train is running late, the following train must slow down as well. This is how a single delayed train becomes several.
+
+The second is terminal recovery. The schedule allocates a layover at the end of each line before a train begins its return trip. A train arriving slightly late can still depart on time, since the layover absorbs the delay. A train arriving well behind schedule cannot, and carries the remaining lateness into its next trip.
+
+### General form
+
+A **recurrence relation** defines each value in terms of the preceding one. Where a lower bound applies, a maximum operator appears:
+
+$$x_n = \max\left(f(x_{n-1}),\ c\right)$$
+
+**Saturating absorption** describes a quantity absorbed up to a fixed limit, with only the excess passing through:
+
+$$y = \max(0,\ x - k)$$
+
+### Our form
+
+Applying the separation constraint to successive trains:
+
+$$\text{arrival}_i = \max\left(\text{natural}_i,\ \text{arrival}_{i-1} + h_{\min}\right)$$
+
+$$\text{departure}_i = \max\left(\text{arrival}_i + \text{dwell}_i,\ \text{departure}_{i-1} + h_{\min}\right)$$
+
+Applying absorption at the terminus:
+
+$$\text{carried} = \max(0,\ \text{delay} - \text{slack})$$
+
+| Symbol | Meaning |
+|---|---|
+| $h_{\min}$ | minimum safe separation between consecutive trains |
+| $\text{natural}_i$ | when train $i$ would arrive with no train ahead of it |
+| $\text{slack}$ | scheduled layover at the terminus |
+
+### Why these expressions carry so much
+
+The first pair constitutes the entire knock-on delay model. Each train takes the later of two values: when it would have arrived unobstructed, or the earliest arrival permitted by the train ahead. Applied recursively down the line, this propagates a single delay to every following train with no additional mechanism required.
+
+The absorption expression determines whether delay accumulates over a service day. If holds consume less than the available layover, lateness dissipates at each terminus. If they consume more, the excess carries forward and the line runs progressively later as the day proceeds. The effect is only observable over several hours, which is why full-day simulation forms part of the evaluation.
+
+The separation constraint is enforced by the simulator rather than by any control strategy, so no strategy can bypass it.
+
+### Where we use it
+
+Train movement in the simulation engine.

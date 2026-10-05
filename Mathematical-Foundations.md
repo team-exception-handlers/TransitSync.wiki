@@ -187,49 +187,75 @@ That separation matters for reproducibility: a run from November and a run from 
  
 ---
 
-## 4. Dwell time model
- 
-**Concept:** Linear regression with a non-linear congestion term
- 
+## 4. Dwell time and boarding capacity
+
+**Concept:** Throughput constraint with a fixed service window; linear regression with demand
+
 ### The observation
- 
-A train's dwell at a platform is not fixed. It grows with the number of people getting on and off, because boarding takes time. As the train fills up, it grows faster still, because people inside have to shuffle to make room and the doorways congest.
- 
-That second effect is what turns a small delay into a large one. A late train collects a bigger crowd, so it dwells longer, so it falls further behind, so it collects an even bigger crowd at the next stop.
- 
+
+The two networks handle doors differently, so they need different models.
+
+The **REM** is automated. A train stops, the doors open for a set period, and they close on schedule regardless of how many people are still boarding. Dwell is effectively constant.
+
+The **Metro** is not. The front-cab operator controls the doors manually, watching the platform and closing when boarding looks finished. Dwell therefore varies with demand, not through a mechanism but through a human decision.
+
+This distinction matters more than it first appears. On the REM, a hold costs exactly the hold duration and nothing more, but anyone who cannot get through the doors in the fixed window is left behind. On the Metro, a hold that brings a large group to the platform also lengthens the subsequent dwell, so the cost exceeds the hold itself.
+
+It is also worth noting that the Metro operator is already making an informal version of the decision this project formalises: someone in the cab sees people approaching and waits a moment. Our system does not introduce holding to a network without it. It asks whether that judgment could be made better with information the operator does not have.
+
 ### General form
- 
-Multiple linear regression expresses a result as a base value plus a weighted contribution from each input:
- 
+
+Where service is provided at a fixed rate over a fixed window, the quantity served is capped by their product:
+
+$$\text{served} = \min(\text{demand},\ \text{rate} \times \text{window})$$
+
+Where service time grows with demand, multiple linear regression applies:
+
 $$y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \dots + \varepsilon$$
- 
-Each $\beta$ says how much that input contributes per unit.
- 
+
 ### Our form
- 
-We use that structure, with one additional term that grows without limit as the train approaches capacity:
- 
-$$d = d_{\min} + \beta_b B + \beta_a A + \gamma \cdot \frac{B}{1 - \rho}$$
- 
+
+**REM — fixed dwell, capacity-constrained boarding**
+
+$$d = d_{\text{scheduled}}$$
+
+$$B_{\text{actual}} = \min\left(B_{\text{waiting}},\ C_{\text{door}} \cdot d_{\text{scheduled}} \cdot n_{\text{doors}}\right)$$
+
+**Metro — demand-dependent dwell**
+
+$$d = d_{\min} + \beta_b B + \beta_a A$$
+
 | Symbol | Meaning |
 |---|---|
-| $d$ | dwell time at this stop |
-| $d_{\min}$ | minimum dwell regardless of passenger volume |
+| $d_{\text{scheduled}}$ | fixed dwell on the REM, an operator setting |
+| $d_{\min}$ | minimum Metro dwell with no passenger activity |
 | $B, A$ | passengers boarding and alighting |
-| $\rho$ | current load as a fraction of capacity |
-| $\gamma$ | congestion coefficient |
- 
-The final term is the important one. When the train is nearly empty, $\rho$ is close to zero and the term is small. As $\rho$ approaches one, the denominator approaches zero and the term grows sharply.
- 
-### Why the non-linear term matters
- 
-Without it, dwell would grow in a straight line with boarding count and holding would look cheaper than it is. The whole feedback loop that produces bunching would be absent from the model, and a holding strategy would appear to carry no downstream risk.
- 
-The coefficients $\beta_b$, $\beta_a$ and $\gamma$ come from published transit research rather than our own measurement, and are labelled accordingly in the parameter provenance system.
- 
+| $B_{\text{waiting}}$ | passengers attempting to board |
+| $C_{\text{door}}$ | boarding throughput per door, passengers per second |
+| $n_{\text{doors}}$ | doors available on the platform side |
+| $\beta_b, \beta_a$ | per-passenger boarding and alighting coefficients |
+
+In both cases, passengers who cannot board are returned to the platform queue and wait for the next train.
+
+### Why the two models differ
+
+Modelling the two networks identically would misrepresent one of them. A fixed-dwell model applied to the Metro would remove the cost of concentrating passengers; a demand-dependent model applied to the REM would invent a cost its automation does not incur.
+
+That the two operators behave differently is itself relevant to the project. Coordinating networks run on different operating principles is part of what makes the cross-operator case distinct from coordination within a single agency.
+
+### Where the numbers come from
+
+$d_{\text{scheduled}}$ is an operator setting, published or directly observable.
+
+$C_{\text{door}}$ is measured in the field by counting passengers through a door over a known interval, using the same method as the corridor throughput in section 5.
+
+$\beta_b$ and $\beta_a$ are taken from TCRP Report 13, *Rail Transit Capacity*, which fits them by regression against observed rail dwell times. Montréal-specific coefficients are not published, so these are treated as published rather than measured, and are swept in the sensitivity analysis. Field sessions include a small set of Metro dwell timings at peak and off-peak as a plausibility check: if observed dwell does not vary between the two, the demand term is unnecessary and the Metro can be modelled with a fixed dwell as well.
+
+Train capacity figures for the Azur and MR-73 rolling stock are published by the manufacturer and operator.
+
 ### Where we use it
- 
-Train movement in the simulation engine. Dwell is recalculated at every stop from the actual boarding and alighting counts produced by the passenger model.
+
+Train boarding in the simulation engine. The boarding constraint is applied at every stop, and dwell is recalculated per stop on the Metro side.
 
 ---
 

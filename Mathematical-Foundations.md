@@ -14,9 +14,9 @@ $$\sum \text{benefit} > \sum \text{cost}$$
 
 ### Our form
 
-$$\text{Benefit}(h) = N(h) \cdot H \cdot w{\text{_wait}}$$
+$$\text{Benefit}(h) = N(h) \cdot H \cdot w_{\text{wait}}$$
 
-$$\text{Cost}(h) = L \cdot h \cdot w{\text{_onboard}} + \text{downstream cost}$$
+$$\text{Cost}(h) = L \cdot h \cdot w_{\text{onboard}} + \text{downstream cost}$$
 
 $$\text{Hold if } \text{Benefit}(h) > \text{Cost}(h)$$
 

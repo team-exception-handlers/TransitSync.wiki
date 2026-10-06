@@ -558,3 +558,255 @@ The sweep gives the project's accuracy threshold: how large the error can get be
 The observation layer between the simulation and the control strategy. Every value the controller receives passes through it, and the controller cannot reach the true values behind it.
 
 Perfect-information mode sets $\kappa = 0$. It is run once and reported explicitly as an upper bound, not as something a real system could achieve.
+
+## 8. Common random numbers
+
+### Concept
+
+**Variance reduction, paired difference testing, and independent random substreams.**
+
+The simulation contains random events such as passenger walking times, transfer group sizes, dwell-time variation, and disruptions. If two strategies are tested using completely different random scenarios, some of the difference in their results may come from randomness rather than from the strategies themselves.
+
+Common random numbers solve this by giving different strategies the **same underlying random scenario**.
+
+For example, when comparing:
+
+* a 30-second hold
+* no hold
+
+both simulations can use the same passenger arrivals, walking times, train conditions, and disruptions. The only intended difference is the control strategy.
+
+### General form
+
+For two strategies $A$ and $B$, let:
+
+$$\
+D = Y_A - Y_B\
+$$
+
+The variance of their difference is:
+
+$$\
+Var(D) = Var(Y_A) + Var(Y_B) - 2Cov(Y_A,Y_B)\
+$$
+
+When the two outputs are positively correlated, the covariance term reduces the variance of the difference.
+
+This means that using the same random scenario can make the comparison more precise without requiring as many simulation replications.
+
+### Our form
+
+Each replication uses a master random seed. The same seed is used for both strategies being compared:
+
+$$\
+D_r = Y\_{\text{hold},r} - Y\_{\text{no-hold},r}\
+$$
+
+where:
+
+* $r$ = replication number
+* $Y_{\text{hold},r}$ = result from the hold strategy in replication $r$
+* $Y_{\text{no-hold},r}$ = result from the no-hold strategy in replication $r$
+* $D_r$ = difference between the two strategies under the same random scenario
+
+The average difference across $R$ replications is:
+
+$$\
+\bar{D} = \frac{1}{R}\sum\_{r=1}^{R}D_r\
+$$
+
+For example, replication 1 might use a particular set of passenger walking times, train delays, and transfer volumes. Both the hold and no-hold strategies use those exact same random inputs. Replication 2 then uses a different random scenario, and so on.
+
+### Independent random substreams
+
+The simulation can also separate random-number generation into independent substreams for different sources of randomness, such as:
+
+* passenger walking times
+* transfer group sizes
+* dwell-time variation
+* disruptions
+* onboard passenger loads
+
+This prevents changing one random input from unintentionally shifting all the other random draws.
+
+For example, changing the walking-time distribution should not cause a completely different sequence of disruption events.
+
+### Why we use it
+
+Common random numbers make strategy comparisons more precise because both strategies experience the same underlying conditions.
+
+This is especially useful when comparing:
+
+* hold vs. no hold
+* different hold durations
+* different passenger-volume assumptions
+* alternative control strategies
+
+The goal is **not** to make simulation variance disappear. The goal is to reduce the random variation in the **difference between strategies**, making it easier to determine whether an observed improvement is caused by the strategy itself.
+
+### Where it is used
+
+Common random numbers are used in the **simulation and decision engine** when comparing alternative strategies.
+
+Each comparison should record the random seed and scenario configuration so that the result can be reproduced.
+
+## 9. Confidence intervals and replication count
+
+### Concept
+
+**Interval estimation and statistical power analysis.**
+
+A single simulation run is not enough to determine how well a strategy performs because the result depends on random events.
+
+For example, one simulation day might contain unusually short walking times and few disruptions, while another might contain longer walking times and several delays.
+
+TransitSync therefore runs the simulation multiple times and reports:
+
+* the average result
+* the amount of variation between runs
+* a confidence interval around the average
+* the number of replications used
+
+### General form
+
+Suppose a simulation produces $R$ results:
+
+$$\
+Y_1,Y_2,\ldots,Y_R\
+$$
+
+The sample mean is:
+
+$$\
+\bar{Y} = \frac{1}{R}\sum\_{r=1}^{R}Y_r\
+$$
+
+The sample standard deviation is:
+
+$$\
+s = \sqrt{\frac{1}{R-1}\sum\_{r=1}^{R}(Y_r-\bar{Y})^2}\
+$$
+
+The standard error of the mean is:
+
+$$\
+SE = \frac{s}{\sqrt{R}}\
+$$
+
+A confidence interval for the mean is:
+
+$$\
+\bar{Y} \pm t\_{\alpha/2,R-1}SE\
+$$
+
+where:
+
+* $R$ = number of simulation replications
+* $\bar{Y}$ = average simulation result
+* $s$ = sample standard deviation
+* $SE$ = standard error
+* $t_{\alpha/2,R-1}$ = critical value from the $t$ distribution
+* $\alpha$ = significance level
+
+A 95% confidence interval uses $\alpha=0.05$.
+
+### Comparing two strategies
+
+For TransitSync, the most important comparison is often between two strategies under the same random scenario.
+
+Using the paired differences from Section 8:
+
+$$\
+D_r = Y\_{\text{hold},r} - Y\_{\text{no-hold},r}\
+$$
+
+The average difference is:
+
+$$\
+\bar{D} = \frac{1}{R}\sum\_{r=1}^{R}D_r\
+$$
+
+The confidence interval is:
+
+$$\
+\bar{D} \pm t\_{\alpha/2,R-1}\
+\frac{s_D}{\sqrt{R}}\
+$$
+
+where $s_D$ is the sample standard deviation of the paired differences.
+
+If the confidence interval does not include zero, there is evidence that the two strategies have different average outcomes.
+
+For example, if the confidence interval for the change in passenger delay is entirely below zero, the hold strategy produces lower average delay than the comparison strategy.
+
+### Choosing the number of replications
+
+More replications generally produce a more precise estimate.
+
+Because:
+
+$$\
+SE=\frac{s}{\sqrt{R}}\
+$$
+
+the uncertainty decreases approximately with $1/\sqrt{R}$.
+
+This means that increasing the number of replications improves precision, but with diminishing returns. For example, obtaining four times as many replications reduces the standard error by approximately half.
+
+TransitSync can first run a **pilot set of replications** to estimate the variability of the results. That estimate can then be used to determine whether more replications are needed.
+
+### Statistical power
+
+When comparing two strategies, the simulation should have enough replications to detect a difference that is meaningful for the project.
+
+A simplified planning formula for paired differences is:
+
+$$\
+R \approx\
+\left(\
+\frac{(z\_{1-\alpha/2}+z\_{1-\beta})\sigma_D}\
+{\delta}\
+\right)^2\
+$$
+
+where:
+
+* $R$ = required number of replications
+* $\sigma_D$ = estimated standard deviation of the paired differences
+* $\delta$ = minimum difference that the project wants to detect
+* $\alpha$ = significance level
+* $\beta$ = probability of failing to detect the specified difference
+* $1-\beta$ = statistical power
+
+The value of $\delta$ should represent a difference that is practically meaningful for TransitSync, rather than simply a very small numerical difference.
+
+### Example
+
+Suppose the team wants to determine whether a holding strategy changes average passenger delay by at least 10 seconds.
+
+A pilot simulation is first used to estimate the standard deviation of the paired differences.
+
+If the estimated variation is large, more replications are required. If the variation is small, fewer replications may be sufficient.
+
+This prevents choosing an arbitrary number of simulation runs without considering how variable the results are.
+
+### Why we use it
+
+Confidence intervals show how uncertain the simulation results are.
+
+Replication planning helps ensure that TransitSync runs enough scenarios to distinguish a meaningful strategy improvement from normal random variation.
+
+This is especially important when two strategies produce results that are close to each other.
+
+### Where it is used
+
+Confidence intervals and replication analysis are used in the **results and analysis layer** when comparing:
+
+* hold vs. no hold
+* different hold durations
+* alternative control strategies
+* different passenger-volume assumptions
+* different operating conditions
+
+The final results should record the number of replications, average outcome, standard deviation, confidence interval, and random-seed configuration so that the analysis can be reproduced.
+

@@ -559,6 +559,8 @@ The observation layer between the simulation and the control strategy. Every val
 
 Perfect-information mode sets $\kappa = 0$. It is run once and reported explicitly as an upper bound, not as something a real system could achieve.
 
+---
+
 ## 8. Common random numbers
 
 ### Concept
@@ -649,6 +651,8 @@ The goal is **not** to make simulation variance disappear. The goal is to reduce
 Common random numbers are used in the **simulation and decision engine** when comparing alternative strategies.
 
 Each comparison should record the random seed and scenario configuration so that the result can be reproduced.
+
+---
 
 ## 9. Confidence intervals and replication count
 

@@ -120,78 +120,90 @@ A regression test asserts that arrivals remain non-uniform. A later simplificati
 ---
 
 ## 3. Probability distributions and parameter fitting
- 
+
 **Concept:** Log-normal and gamma distributions; maximum likelihood estimation
- 
+
 ### The problem
- 
+
 Section 2 established that the model needs $F$, the distribution of walking times. The field sessions give us counts in 15-second blocks, which is essentially a bar chart: how many people arrived in each window.
- 
+
 A bar chart is not enough. The simulation needs to pick a walking time for each individual passenger, including values that fall between the blocks we measured, and values in the tail where we only saw one or two people. So we fit a smooth curve to the bars and draw from that instead.
- 
+
 The same applies to run times between stations and dwell times at platforms. In every case the spread matters as much as the average, since the spread is what decides how many extra passengers a longer hold catches.
- 
+
 ### Choosing a distribution
- 
+
 Walking times have two properties that rule out most options.
- 
+
 **There is a minimum.** Nobody walks the corridor faster than some floor value. Times below that are impossible, not just unlikely.
- 
+
 **The slow side has a longer tail than the fast side.** Most people cluster near a typical time, but some take much longer: luggage, checking signage, waiting behind people on an escalator. There is no equivalent on the fast side, because walking speed has a limit.
- 
+
 A normal distribution has neither property. It is symmetric and has no floor, so it would allow negative walking times and would underestimate how many slow walkers there are. Since slow walkers are exactly the people a hold rescues, that error would make holding look less useful than it is.
- 
+
 The **log-normal** and **gamma** families both start at zero and have a longer tail on the right, which makes them the sensible candidates. We fit both and compare.
- 
+
+### What our field data actually gives us
+
+Our observations are not exact walking times. They are counts within intervals.
+
+If 12 passengers are counted during the block from 60 to 75 seconds, what we know is that those 12 arrived somewhere in that window. We do not know whether a given one took 61 seconds or 74. This is called **interval data**, and it is a consequence of how the measurement is done: counting people into blocks is practical on a platform, timing individuals is not.
+
+For the initial fit, we represent each block by its midpoint. The 60 to 75 second block becomes 12 observations at 67.5 seconds.
+
+This is an approximation. It lets us use standard fitting methods on data that was not collected as individual timings, at the cost of some precision within each block. The fitted distribution should therefore be read as an estimate of the underlying walking-time distribution, not as an exact record of what each passenger did.
+
+The approximation is acceptable here because the blocks are narrow relative to the spread we are trying to capture. A 15-second block against a distribution spanning several minutes loses little. It would be a poor approximation if the blocks were wide or the distribution narrow.
+
 ### General form
- 
+
 Once we have picked a family, we need its parameters. A log-normal distribution is described by two numbers, $\mu$ and $\sigma$. Different values give different curve shapes, and we want the pair that best matches what we observed.
- 
+
 **Maximum likelihood estimation** finds them by asking a simple question: for which parameter values would our observed data have been most likely to happen?
 
 This means we try different values for the distribution parameters and choose the ones that make our observed walking-time data most likely.
- 
+
 For a candidate set of parameters $\theta$, we multiply together how likely each individual observation was:
- 
+
 $$L(\theta) = \prod_i f(x_i ; \theta)$$
- 
+
 $$\hat{\theta} = \arg\max_\theta L(\theta)$$
- 
+
 In practice we take the logarithm first, which turns the product into a sum:
- 
+
 $$\hat{\theta} = \arg\max_\theta \sum_i \log f(x_i ; \theta)$$
- 
+
 This gives the same answer and avoids a practical problem: multiplying hundreds of small numbers together drives the result to zero, while adding their logarithms does not.
- 
+
 ### Our form
- 
+
 $$T_{\text{walk}} \sim \text{Lognormal}(\mu, \sigma^2)$$
- 
+
 $$\hat{\mu}, \hat{\sigma} = \arg\max \sum_i \log f(t_i ; \mu, \sigma)$$
- 
+
 | Symbol | Meaning |
 |---|---|
 | $T_{\text{walk}}$ | walking time for one transferring passenger |
-| $t_i$ | observed walking times from field measurement |
+| $t_i$ | approximate walking times, taken as block midpoints |
 | $\mu, \sigma$ | parameters of the fitted distribution |
- 
-The observations come from the field sessions. Since arrivals are recorded in 15-second blocks rather than timed individually, each block contributes its count at the midpoint of the block, and we fit to that.
- 
+
 ### Checking the fit
- 
+
 Fitting always returns parameters, even when the family we chose was the wrong one. So the fit has to be checked rather than trusted.
- 
+
 **Q–Q plot.** Plots our observed values against what the fitted curve predicts. A good fit gives points lying close to a straight diagonal line. A curve means the family is wrong. Points drifting off only at the right-hand end mean the tail is poorly captured, which matters more here than it usually would.
- 
+
 **Kolmogorov–Smirnov test.** Measures the biggest gap between our data and the fitted curve, and tells us whether a gap that size is plausible if the fit were correct.
- 
+
 We fit both log-normal and gamma, compare these two checks, and record which one we chose and why.
- 
+
 ### Where we use it
- 
+
 Fitted once from the field measurements and archived schedule data, then written into the configuration file. The simulation reads those parameters and samples from them. No fitting happens while the simulation runs.
- 
+
 That separation matters for reproducibility: a run from November and a run from March give the same answer because the parameters are a committed file rather than something recalculated from data that may have changed.
+
+**Implemented in:** US-1.3 — *Passenger generation and transfer arrivals*, tasks *Fit walking time distribution from field data* and *Implement walking time sampling*. Also US-1.2, task *Implement run time sampling*.
  
 ---
 

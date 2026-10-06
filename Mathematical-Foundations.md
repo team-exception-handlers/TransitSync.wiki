@@ -70,6 +70,20 @@
 | Quantile | The value below which a given fraction of the data falls. The median is the 50% quantile |
 | Marginal | The extra amount from one more unit, for example the extra benefit from one more second of holding |
 | Swept parameter | A parameter with no known value, so the simulation is run across a range of values |
+| Optimization | Finding the best value or decision according to a defined objective |
+| Discrete optimization | Optimization where only specific choices are allowed, such as 0, 10, 20, 30, 40, and 50 seconds |
+| Objective | The quantity that the optimization tries to improve |
+| Candidate | One possible value or strategy being evaluated |
+| Rolling horizon | Repeatedly optimizing over a forward window and re-solving as the simulation moves forward |
+| Variance | A measure of how much simulation results vary around their average |
+| Covariance | A measure of how two quantities vary together |
+| Standard deviation | A measure of the typical spread of values around their average |
+| Standard error | An estimate of how much the sample mean would vary between repeated samples |
+| Confidence interval | A range used to describe the uncertainty around an estimated average |
+| Statistical power | The probability of detecting a specified difference when that difference is actually present |
+| Replication | One complete run of the simulation |
+| Paired difference | The difference between two strategies evaluated under the same random scenario |
+| Random substream | A separate sequence of random values used for one source of randomness |
  
 ---
 

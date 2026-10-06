@@ -198,7 +198,7 @@ A regression test asserts that arrivals remain non-uniform. A later simplificati
 
 ### The problem
 
-Section 2 established that the model needs $F$, the distribution of walking times. The field sessions give us counts in 15-second blocks, which is essentially a bar chart: how many people arrived in each window.
+Section 2 established that the model needs $F$, the distribution of walking times. The field sessions give us counts in 15-second blocks, which is essentially a bar chart of how many people arrived in each window.
 
 A bar chart is not enough. The simulation needs to pick a walking time for each individual passenger, including values that fall between the blocks we measured, and values in the tail where we only saw one or two people. So we fit a smooth curve to the bars and draw from that instead.
 

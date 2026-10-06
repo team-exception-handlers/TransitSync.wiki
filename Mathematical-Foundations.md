@@ -1,3 +1,30 @@
+## Terms used in this document
+
+**Transit terms**
+
+| Term | Meaning |
+|---|---|
+| Interchange | A station where passengers change between the REM and the Metro |
+| Headway | The time between one train and the next on the same line |
+| Dwell | The time a train spends stopped at a platform with its doors open |
+| Hold | Extra time a train waits beyond its normal dwell, so more passengers can board |
+| Alighting | Getting off a train |
+| Terminus | The last station on a line, where the train turns around |
+| Layover | Scheduled time at the terminus before the train starts its return trip |
+| Slack | Time available for passengers to walk before the connecting train is scheduled to leave |
+| Knock-on delay | Delay passed from one train to the trains behind it |
+
+**Math terms**
+
+| Term | Meaning |
+|---|---|
+| Distribution | How a quantity is spread across its possible values |
+| Cumulative | A running total that only increases |
+| Parameter | An adjustable number that controls the shape of a model |
+| Likelihood | How probable the observed data would be if a given set of parameters were true |
+| Quantile | The value below which a given fraction of the data falls. The median is the 50% quantile |
+| Swept parameter | A parameter with no known value, so the simulation is run across a range of values |
+
 ## 1. Break-even calculation
 
 **Concept:** Cost-benefit comparison

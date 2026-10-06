@@ -1,29 +1,68 @@
-## Terms used in this document
-
+# Mathematical Foundations
+ 
+The methods the simulation depends on, where each one is used, and which user story implements it.
+ 
+Each section follows the same order: the idea in plain words, the general form of the method as it appears in textbooks, the specific form used in this project with a worked example, and where it is implemented. Technical terms are kept so they can be recognised in papers and in discussions with the supervisor, and each one is defined the first time it appears.
+ 
+Only methods that appear in the user stories are included.
+ 
+**Contents**
+ 
+- [Notation and terms](#notation-and-terms)
+1. [Break-even calculation](#1-break-even-calculation)
+2. [Pulsed arrival model](#2-pulsed-arrival-model)
+3. [Probability distributions and parameter fitting](#3-probability-distributions-and-parameter-fitting)
+4. [Dwell time and boarding capacity](#4-dwell-time-and-boarding-capacity)
+5. [Queueing at the transfer corridor](#5-queueing-at-the-transfer-corridor)
+6. [Delay propagation and recovery](#6-delay-propagation-and-recovery)
+---
+ 
+## Notation and terms
+ 
+**Notation**
+ 
+| Symbol | Read as | Meaning |
+|---|---|---|
+| $\Sigma$ | "sum of" | add up a list of values |
+| $\prod$ | "product of" | multiply a list of values together |
+| $E[X]$ | "expected value of X" | the average of $X$ over many repeats of the same situation |
+| $\int$ | "integral" | add up a changing quantity continuously over an interval, which is the area under its curve |
+| $X \sim \text{Name}$ | "X follows Name" | $X$ is a random value drawn from that distribution |
+| $\hat{\theta}$ | "theta hat" | an estimate calculated from data, as opposed to the true value |
+| $\max(a, b)$, $\min(a, b)$ | "max", "min" | the larger or the smaller of the two values |
+| $\arg\max$ | "argument of the maximum" | the input that gives the largest output, as opposed to the output itself |
+| $f^{-1}$ | "inverse of f" | the function that reverses $f$. It is not $1/f$ |
+ 
 **Transit terms**
-
+ 
 | Term | Meaning |
 |---|---|
 | Interchange | A station where passengers change between the REM and the Metro |
 | Headway | The time between one train and the next on the same line |
-| Dwell | The time a train spends stopped at a platform with its doors open |
-| Hold | Extra time a train waits beyond its normal dwell, so more passengers can board |
+| Dwell | The time a train spends stopped at a platform with its doors open. It is the normal stop, not the same as a hold |
+| Hold | Extra time a train waits beyond its normal dwell so that more passengers can board |
+| Onboard | Passengers who are already on the train |
 | Alighting | Getting off a train |
 | Terminus | The last station on a line, where the train turns around |
 | Layover | Scheduled time at the terminus before the train starts its return trip |
-| Slack | Time available for passengers to walk before the connecting train is scheduled to leave |
+| Slack | Spare time in the schedule that absorbs lateness. At the terminus this is the layover |
+| Connection window | The time between the REM train arriving and the Metro's scheduled departure. This is the time passengers have to make the connection with no hold |
 | Knock-on delay | Delay passed from one train to the trains behind it |
-
+ 
 **Math terms**
-
+ 
 | Term | Meaning |
 |---|---|
 | Distribution | How a quantity is spread across its possible values |
 | Cumulative | A running total that only increases |
 | Parameter | An adjustable number that controls the shape of a model |
+| Probability density | The height of a distribution's curve. A higher curve at a point means values near that point are more likely |
 | Likelihood | How probable the observed data would be if a given set of parameters were true |
 | Quantile | The value below which a given fraction of the data falls. The median is the 50% quantile |
+| Marginal | The extra amount from one more unit, for example the extra benefit from one more second of holding |
 | Swept parameter | A parameter with no known value, so the simulation is run across a range of values |
+ 
+---
 
 ## 1. Break-even calculation
 
@@ -89,6 +128,8 @@ $$E[N(t)] = \lambda t$$
 
 $$E[N(t)] = \int_0^t \lambda(u)\, du$$
 
+$E[N(t)]$ is the expected count, meaning the average over many repeats. The integral adds up the intensity over every instant from 0 to $t$, and reduces to $\lambda t$ when the intensity is constant.
+
 The integral is just an accumulation: add up the rate over every instant from 0 to $t$. If the rate is constant it reduces to the straight-line case above.
 
 Transfer arrivals are the second kind. The rate jumps after each train arrival and falls to near zero in between.
@@ -105,7 +146,7 @@ $$\lambda h \cdot H \cdot w_{\text{wait}} > L \cdot h \cdot w_{\text{onboard}}$$
 
 $$\lambda H \cdot w_{\text{wait}} > L \cdot w_{\text{onboard}}$$
 
-The hold duration cancels out. The condition no longer depends on $h$, so there is no best duration to find: the model allows only an indefinite hold or none at all.
+The hold duration cancels out. The condition no longer depends on $h$, so there is no best duration to find: the model allows only an indefinite hold or none at all. Under a constant rate, each extra second of holding catches the same number of extra passengers, so the case for holding one more second never changes. There is no point at which holding stops being worthwhile and none at which it starts, so the model gives no way to choose a duration.
 
 This is the key step. Under a constant arrival rate, each additional second of holding catches the same number of additional passengers, so the case for holding one more second never changes. There is no point at which holding stops being worthwhile, and no point at which it starts. The model gives no basis for choosing a duration, which is exactly what we are trying to determine.
 
@@ -113,18 +154,22 @@ Since $\lambda$ is small for a dispersed stream of arrivals while $L$ is compara
 
 ### Our form
 
-Arrivals are driven by train events rather than by the clock. Each train releases a group of size $M$ whose walking times follow a distribution $F$. The number who have reached the platform by time $h$ is the group size multiplied by the fraction who have finished the walk:
+Arrivals are driven by train events rather than by the clock. Each train releases a group of $M$ passengers whose walking times follow a distribution $F$.
 
-$$N(h) = M \cdot F(h + s)$$
+$F(x)$ is a **cumulative distribution**: the fraction of the group that has finished walking by time $x$. If $F(100) = 0.4$, then 40% have reached the platform 100 seconds after the train arrived.
+
+The passengers a hold rescues arrive after the Metro was due to leave but before the hold ends:
+
+$$N(h) = M \cdot \left[F(h + s) - F(s)\right]$$
 
 | Symbol | Meaning |
 |---|---|
-| $M$ | size of the transferring group released by one train |
+| $M$ | size of the group released by one train |
 | $F$ | cumulative distribution of walking times, estimated from field measurement |
 | $h$ | hold duration under consideration |
-| $s$ | slack available before the scheduled departure |
+| $s$ | connection window: time between the REM train arriving and the Metro's scheduled departure |
 
-The term $s$ excludes passengers who would have made the connection without any hold, so $N(h)$ counts only the additional passengers the hold brings in.
+Example: $M = 60$, $s = 90$ s, $F(90) = 0.45$ and $F(120) = 0.70$. Without a hold, $60 \times 0.45 = 27$ passengers make it. Holding $h = 30$ s adds $60 \times (0.70 - 0.45) = 15$.
 
 ### Where the values come from
 

@@ -859,8 +859,7 @@ $$
 
 where $s_D$ is the sample standard deviation of the paired differences.
 
-If the confidence interval does not include zero, there is evidence that the two strategies have different average outcomes.
-
+If the confidence interval for the paired difference does not include zero, there is evidence that the two strategies have different average outcomes.
 ### Choosing the number of replications
 
 More replications generally produce a more precise estimate.

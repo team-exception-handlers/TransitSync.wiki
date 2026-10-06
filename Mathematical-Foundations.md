@@ -153,6 +153,8 @@ A normal distribution has neither property. It is symmetric and has no floor, so
 
 The **log-normal** and **gamma** families both start at zero and have a longer tail on the right, which makes them the sensible candidates. We fit both and compare.
 
+The two families are similar and differ mainly in the behaviour of the tail. It is not necessary to choose between them in advance, since fitting both and comparing the results requires little additional work.
+
 ### What our field data actually gives us
 
 Our observations are not exact walking times. They are counts within intervals.
@@ -239,6 +241,8 @@ The **Metro** is not. The front-cab operator controls the doors manually, watchi
 This distinction matters more than it first appears. On the REM, a hold costs exactly the hold duration and nothing more, but anyone who cannot get through the doors in the fixed window is left behind. On the Metro, a hold that brings a large group to the platform also lengthens the subsequent dwell, so the cost exceeds the hold itself.
 
 It is also worth noting that the Metro operator is already making an informal version of the decision this project formalises: someone in the cab sees people approaching and waits a moment. Our system does not introduce holding to a network without it. It asks whether that judgment could be made better with information the operator does not have.
+
+**Dwell** is the time a train spends at the platform with its doors open. It is distinct from a hold: dwell is the normal stop that occurs regardless, while a hold is additional time added on top of it.
 
 ### General form
 
@@ -367,6 +371,8 @@ The second is terminal recovery. The schedule allocates a layover at the end of 
 A **recurrence relation** defines each value in terms of the preceding one. Where a lower bound applies, a maximum operator appears:
 
 $$x_n = \max\left(f(x_{n-1}),\ c\right)$$
+
+This is the same idea as recursion: each value is computed from the one before it, working along the sequence. The maximum operator adds a floor, so that no value can fall below a set limit.
 
 **Saturating absorption** describes a quantity absorbed up to a fixed limit, with only the excess passing through:
 

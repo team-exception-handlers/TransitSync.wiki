@@ -272,7 +272,7 @@ $$\hat{\mu}, \hat{\sigma} = \arg\max \sum_i \log f(t_i ; \mu, \sigma)$$
 | $t_i$ | approximate walking times, taken as block midpoints |
 | $\mu, \sigma$ | parameters of the fitted curve |
 
-For a log-normal curve the median is $e^{\mu}$, so $\mu \approx 4.7$ gives a median of about 110 seconds, and a larger $\sigma$ gives a longer slow tail.
+For a log-normal curve the median is $e^{\mu}$. As an example, with a median of 110 seconds, $\mu = \ln(110) \approx 4.7$. The real values come from fitting the field data. A larger $\sigma$ gives a longer slow tail.
 
 In practice a library runs the search, for example `scipy.stats.lognorm.fit`. SciPy names the parameters differently: its shape is $\sigma$ and its scale is $e^{\mu}$.
 | Symbol | Meaning |

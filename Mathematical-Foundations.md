@@ -488,3 +488,77 @@ The separation constraint is enforced by the simulator rather than by any contro
 ### Where we use it
 
 Train movement in the simulation engine.
+
+---
+
+## 7. Prediction error model
+
+**Concept:** Residuals; error variance that depends on a covariate (how wrong the controller's predictions are)
+
+### The observation
+
+Trains do not run exactly to schedule. Run times, earlier delays and crowding all vary from trip to trip, so the actual arrival time is only known once the train arrives. Before that, a controller has the schedule or a live estimate, and both can be wrong.
+
+The controller therefore works from a prediction, and predictions are wrong by varying amounts. A forecast made 30 seconds before an arrival is usually close. One made 5 minutes before is much less reliable.
+
+If the controller were given the true arrival time, it would make better decisions than any real system could. The results would then describe an unachievable ceiling instead of something that could be deployed. The simulation therefore gives the controller a prediction with realistic error and never the true value.
+
+### General form
+
+A **residual** is the gap between what happened and what was predicted:
+
+$$e_i = y_i - \hat{y}_i$$
+
+Here $y_i$ is the actual value and $\hat{y}_i$ is the prediction. The hat marks a value calculated from a model, as in section 3.
+
+The spread of the residuals is described by their **variance**, $\sigma^2$. Its square root, $\sigma$, is the standard deviation. It is in the same units as the errors (here seconds) and is easier to picture, since it is roughly the typical size of an error. For a bell curve, about two thirds of errors fall within one standard deviation of the average.
+
+If the spread is the same in every situation, the errors are **homoscedastic**. If it depends on something else, they are **heteroscedastic**, and the variance is written as a function of that quantity, here called $z$:
+
+$$\text{homoscedastic: } \text{Var}(e) = \sigma^2$$
+
+$$\text{heteroscedastic: } \text{Var}(e \mid z) = \sigma^2(z)$$
+
+The symbol $\mid$ means "given", so $\text{Var}(e \mid z)$ is the variance of $e$ once the value of $z$ is known.
+
+### Our form
+
+The quantity the error depends on is the **prediction horizon** $\tau$: how many seconds ahead of the arrival the prediction was made. Here the error is defined as predicted minus actual, the opposite sign to the general form, so that a positive $e$ means the prediction was later than reality:
+
+$$e = t_{\text{predicted}} - t_{\text{actual}}$$
+
+Errors observed in real data are modelled as:
+
+$$e \mid \tau \sim \text{Normal}\left(\mu(\tau),\ \sigma^2(\tau)\right)$$
+
+Normal is the bell curve with average $\mu(\tau)$ and variance $\sigma^2(\tau)$, and $\sim$ means "follows", as in section 3.
+
+The controller is given the true time plus a scaled error drawn from that distribution:
+
+$$\text{estimate} = t_{\text{actual}} + \kappa \cdot e$$
+
+| Symbol | Meaning |
+|---|---|
+| $\tau$ | prediction horizon: how far ahead of the arrival the prediction is made |
+| $\mu(\tau), \sigma(\tau)$ | average error and spread of the error at that horizon |
+| $e$ | one error drawn from the distribution above |
+| $\kappa$ | error multiplier |
+| $t_{\text{actual}}$ | the true arrival time, known to the simulation but hidden from the controller |
+
+Worked example: a REM train will actually arrive in 120 seconds. Suppose, with illustrative values, that the error spread is $\sigma = 20$ s at a horizon of 120 s and $\sigma = 5$ s at a horizon of 30 s, with $\mu$ close to 0. With $\kappa = 1$, the controller's estimate is within about 20 s of the truth roughly two thirds of the time, so it will usually think the train arrives between 100 and 140 seconds from now. With $\kappa = 0.5$ the typical error halves to 10 s. With $\kappa = 0$ the estimate is exactly 120 s.
+
+The same approach is applied to the estimated number of transferring passengers and to the onboard load. Each has its own multiplier, so the effect of each kind of error can be seen separately.
+
+### Where the values come from
+
+$\mu(\tau)$ and $\sigma(\tau)$ are estimated by comparing what was predicted with what actually happened, grouped by how far ahead each prediction was made. This needs an archive that contains both. If the archived data only records what happened and not what was predicted, the errors cannot be measured, and the values are taken from published research on transit arrival prediction instead. No real-time data is published for the Metro, so errors for Metro arrivals are assumed in the same way. Errors in passenger counts are also assumed, since no archive records them. Each case is recorded in the parameter provenance system as measured, published or assumed.
+
+**$\kappa$ is swept.** Like $M$ in section 2, it has no single correct value, so the simulation is run across a range of values. $\kappa = 1$ reproduces the error level seen in the real data, $\kappa < 1$ simulates better prediction than exists today, and $\kappa > 1$ simulates worse.
+
+The sweep gives the project's accuracy threshold: how large the error can get before coordination stops being worthwhile. Better train position data is what CBTC provides (the new signalling system being installed on the Metro's blue line), so this turns "better data would help" into a number.
+
+### Where we use it
+
+The observation layer between the simulation and the control strategy. Every value the controller receives passes through it, and the controller cannot reach the true values behind it.
+
+Perfect-information mode sets $\kappa = 0$. It is run once and reported explicitly as an upper bound, not as something a real system could achieve.

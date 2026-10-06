@@ -70,16 +70,6 @@
 | Quantile | The value below which a given fraction of the data falls. The median is the 50% quantile |
 | Marginal | The extra amount from one more unit, for example the extra benefit from one more second of holding |
 | Swept parameter | A parameter with no known value, so the simulation is run across a range of values |
-| $\bar{X}$ | "X bar" | the sample average of $X$ |
-| $Var(X)$ | "variance of X" | how much the values of $X$ vary around their average |
-| $Cov(X,Y)$ | "covariance of X and Y" | how much $X$ and $Y$ vary together |
-| $s$ | "sample standard deviation" | estimated spread of observed results |
-| $SE$ | "standard error" | estimate of how much a sample mean would vary across repeated samples |
-| $R$ | "number of replications" | number of complete simulation runs |
-| $\alpha$ | "alpha" | significance level used when calculating a confidence interval |
-| $\beta$ | "beta" | probability of failing to detect a specified difference |
-| $\delta$ | "delta" | minimum meaningful difference the simulation should be able to detect |
-| $\sigma_D$ | "sigma D" | standard deviation of the paired differences |
  
 ---
 

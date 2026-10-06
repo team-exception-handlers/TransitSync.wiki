@@ -6,6 +6,8 @@ Every holding decision is a trade. Waiting benefits the passengers who then make
 
 Both sides are expressed in passenger-seconds, which makes them directly comparable: one person delayed sixty seconds is the same quantity as sixty people delayed one second.
 
+An example that shows how the units work: If holding the train for 30 seconds lets 20 more people connect, and each of them would otherwise wait 5 minutes for the next train, the saving is 20 × 300 = 6,000 passenger-seconds. The 180 passengers already on board each lose 30 seconds, a cost of 180 × 30 = 5,400 passenger-seconds. The hold is worthwhile, but only by a small margin.
+
 ### General form
 
 A standard cost-benefit decision rule: act when the expected gain exceeds the expected loss.
@@ -55,6 +57,8 @@ $$E[N(t)] = \lambda t$$
 **Non-homogeneous** — the rate changes over time, so the expected count is the rate accumulated over the interval:
 
 $$E[N(t)] = \int_0^t \lambda(u)\, du$$
+
+The integral is just an accumulation: add up the rate over every instant from 0 to $t$. If the rate is constant it reduces to the straight-line case above.
 
 Transfer arrivals are the second kind. The rate jumps after each train arrival and falls to near zero in between.
 
@@ -161,19 +165,26 @@ Once we have picked a family, we need its parameters. A log-normal distribution 
 
 **Maximum likelihood estimation** finds them by asking a simple question: for which parameter values would our observed data have been most likely to happen?
 
-This means we try different values for the distribution parameters and choose the ones that make our observed walking-time data most likely.
+In practice this means we try different values for the distribution parameters and keep the ones that make our observed walking-time data most likely. It is a search over parameter values, scored by how well each candidate explains the data.
 
-For a candidate set of parameters $\theta$, we multiply together how likely each individual observation was:
+Two pieces of notation appear below:
+
+- $\prod_i$ means multiply together, over every observation $i$. It is the multiplication equivalent of $\sum_i$.
+- $\arg\max$ means *the input that produces the maximum*, as opposed to $\max$, which is the maximum value itself. If $g(3) = 10$ is the largest value $g$ takes, then $\max g = 10$ but $\arg\max g = 3$. Here we want the parameters, not the score, so we use $\arg\max$.
+
+For a candidate set of parameters $\theta$, we multiply together how likely each individual observation was. That product is called the **likelihood**:
 
 $$L(\theta) = \prod_i f(x_i ; \theta)$$
 
 $$\hat{\theta} = \arg\max_\theta L(\theta)$$
 
+The hat on $\hat{\theta}$ marks it as an estimate derived from data, rather than a true value we know.
+
 In practice we take the logarithm first, which turns the product into a sum:
 
 $$\hat{\theta} = \arg\max_\theta \sum_i \log f(x_i ; \theta)$$
 
-This gives the same answer and avoids a practical problem: multiplying hundreds of small numbers together drives the result to zero, while adding their logarithms does not.
+This gives the same answer, because the logarithm is increasing: whatever maximises the product also maximises its logarithm. It avoids a practical problem, which is that multiplying hundreds of small probabilities together drives the result to zero in floating point, while adding their logarithms does not.
 
 ### Our form
 
@@ -296,29 +307,36 @@ $$Q(t) = A(t) - D(t)$$
 $$\text{People waiting} = \text{people who have arrived} - \text{people who have already gotten through}$$
  
 The vertical gap between the two curves is the queue length. The horizontal gap is how long a given person waited.
- 
 Little's law gives the related steady-state result, that average queue length equals arrival rate times average wait:
- 
+
 $$L = \lambda W$$
+
+We do not use this directly, since we track individuals rather than averages, but it is the standard relationship and worth recognizing.
  
 ### Our form
  
+### Our form
+
 Because we simulate individuals rather than averages, we do not need a statistical queueing model. We track the two curves directly, with the departure curve limited by the corridor's capacity:
- 
+
 $$D(t) \text{ has slope} \leq C$$
- 
+
 $$Q(t) = A(t) - D(t)$$
- 
+
 $$\text{Delay}(k) = D^{-1}(k) - A^{-1}(k)$$
- 
+
 | Symbol | Meaning |
 |---|---|
 | $A(t)$ | cumulative arrivals at the bottleneck |
 | $D(t)$ | cumulative departures through it |
 | $C$ | corridor capacity in passengers per minute |
 | $k$ | an individual passenger |
- 
-$D^{-1}(k)$ is the time passenger $k$ got through, and $A^{-1}(k)$ is the time they arrived, so the difference is their queueing delay.
+
+The last line needs unpacking. $A(t)$ answers "how many people have arrived by time $t$". Reading it backwards, $A^{-1}(k)$ answers "at what time had $k$ people arrived", which is the moment passenger number $k$ showed up. Likewise $D^{-1}(k)$ is the moment passenger $k$ got through the bottleneck.
+
+Note this is the inverse function, not one divided by $A$.
+
+So the difference between the two is how long that passenger spent waiting. In code this is simply the gap between two timestamps on the same passenger record, which is why the simulation does not need the curves at all. They are the way to reason about it on paper.
  
 ### Where we use it
  

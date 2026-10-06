@@ -80,6 +80,8 @@ $$\lambda H \cdot w_{\text{wait}} > L \cdot w_{\text{onboard}}$$
 
 The hold duration cancels out. The condition no longer depends on $h$, so there is no best duration to find: the model allows only an indefinite hold or none at all.
 
+This is the key step. Under a constant arrival rate, each additional second of holding catches the same number of additional passengers, so the case for holding one more second never changes. There is no point at which holding stops being worthwhile, and no point at which it starts. The model gives no basis for choosing a duration, which is exactly what we are trying to determine.
+
 Since $\lambda$ is small for a dispersed stream of arrivals while $L$ is comparatively large, the inequality is rarely satisfied. A constant-rate model therefore returns a negative result at every station, every time of day, and under every parameter setting.
 
 ### Our form

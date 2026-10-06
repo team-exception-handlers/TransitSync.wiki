@@ -1,10 +1,5 @@
 # Mathematical Foundations
- 
-The methods the simulation depends on, where each one is used, and which user story implements it.
- 
-Each section follows the same order: the idea in plain words, the general form of the method as it appears in textbooks, the specific form used in this project with a worked example, and where it is implemented. Technical terms are kept so they can be recognised in papers and in discussions with the supervisor, and each one is defined the first time it appears.
- 
-Only methods that appear in the user stories are included.
+ Only methods that appear in the user stories are included.
  
 **Contents**
  

@@ -123,8 +123,6 @@ $$E[N(t)] = \int_0^t \lambda(u)\, du$$
 
 $E[N(t)]$ is the expected count, meaning the average over many repeats. The integral adds up the intensity over every instant from 0 to $t$, and reduces to $\lambda t$ when the intensity is constant.
 
-The integral is just an accumulation: add up the rate over every instant from 0 to $t$. If the rate is constant it reduces to the straight-line case above.
-
 Transfer arrivals are the second kind. The rate jumps after each train arrival and falls to near zero in between.
 
 ### Why the homogeneous case fails

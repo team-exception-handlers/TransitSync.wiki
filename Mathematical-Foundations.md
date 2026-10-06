@@ -720,7 +720,7 @@ This makes the comparison more precise without requiring as many simulation repl
 
 ### Our form
 
-Each replication uses a master random seed. The same seed is used for both strategies being compared:
+Each replication uses a master seed and reproducible random substreams. The same underlying random scenario is used for both strategies being compared:
 
 $$
 D_r=Y_{\text{hold},r}-Y_{\text{no-hold},r}
@@ -860,6 +860,7 @@ $$
 where $s_D$ is the sample standard deviation of the paired differences.
 
 If the confidence interval for the paired difference does not include zero, there is evidence that the two strategies have different average outcomes.
+
 ### Choosing the number of replications
 
 More replications generally produce a more precise estimate.

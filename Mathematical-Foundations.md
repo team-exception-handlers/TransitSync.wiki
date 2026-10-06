@@ -30,6 +30,8 @@ $$\text{Hold if } \text{Benefit}(h) > \text{Cost}(h)$$
 | $L$ | passengers already on board |
 | $w$ | weighting of waiting time against onboard time |
 
+The weighting $w$ is needed because waiting on a platform and sitting on a train are not experienced equally, even when they last the same amount of time. Waiting is generally worse, so the two are weighted differently. The ratio comes from the rider survey.
+
 ### Where we use it
 
 This is the core of the decision engine. It is implemented as a pure function with no dependency on simulator state, so it can be unit tested against values calculated by hand and explained independently in the final report.

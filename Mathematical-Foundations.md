@@ -99,11 +99,17 @@ Until those measurements are complete, the simulation runs on a placeholder dist
 
 ### Why this formulation admits an optimum
 
-$F$ is a cumulative distribution, so $N(h)$ follows an S-shaped curve: it rises steeply through the middle of the walking-time range, then levels off once most of the group has arrived.
+$F$ is a cumulative distribution, so it increases as the hold becomes longer and eventually approaches 1 as most of the transferring group has arrived.
 
-This means each additional second of holding catches fewer passengers than the second before, while the cost continues to grow at a steady rate, since every onboard passenger absorbs the full delay. A benefit that levels off against a cost that keeps rising produces a clear maximum, and that maximum is the optimal hold duration.
+Therefore, $N(h)$ increases with the hold duration, but the number of additional passengers rescued by each extra second of holding eventually decreases. Once most of the group has already reached the platform, additional holding provides little additional benefit.
 
-The position of that maximum is determined by the shape of $F$, which is why the field measurement is load-bearing rather than incidental. A narrow distribution, where the group arrives within a short window, produces a steep rise and early saturation, so holding catches few additional passengers. A wide distribution with a long tail rises gradually, and holding remains worthwhile for longer. The mean walking time could be estimated by walking the corridor a few times; the spread could not, and it is the spread that determines the result.
+At the same time, the cost of holding continues to increase because every passenger already on board experiences the additional delay.
+
+This creates a trade-off: initially, additional holding can rescue many passengers, but eventually the marginal benefit becomes smaller than the marginal cost. The optimal hold duration is therefore the point where extending the hold further is no longer worthwhile.
+
+The exact location of this point depends on the shape of the walking-time distribution $F$, which is why field measurement is important. A narrow distribution means passengers arrive within a relatively short window, so most potential connections are recovered quickly. A wider distribution with a longer tail means additional passengers continue arriving later, potentially making longer holds worthwhile.
+
+The mean walking time alone is therefore not enough to characterize the decision. The distribution and especially its tail determine how many passengers can potentially be recovered by extending the hold.
 
 ### Where we use it
 

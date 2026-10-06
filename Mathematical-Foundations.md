@@ -223,7 +223,9 @@ Walking times have two properties that rule out most options.
 
 A normal distribution has neither property. It is symmetric and has no floor, so it would allow negative walking times and would underestimate how many slow walkers there are. Since slow walkers are exactly the people a hold rescues, that error would make holding look less useful than it is.
 
-The **log-normal** and **gamma** families both start at zero and have a longer tail on the right, which makes them the sensible candidates. We fit both and compare.
+The **log-normal** and **gamma** families both start at zero and have a longer tail on the right, which makes them the sensible candidates. We fit both and compare. 
+
+A log-normal curve is one where the logarithm of the values forms a bell curve: it starts at zero, peaks, and has a long right tail. A gamma curve is similar and differs mainly in how fast the tail dies away. Both are fitted and compared.
 
 The two families are similar and differ mainly in the behaviour of the tail. It is not necessary to choose between them in advance, since fitting both and comparing the results requires little additional work.
 
@@ -267,11 +269,21 @@ $$\hat{\theta} = \arg\max_\theta \sum_i \log f(x_i ; \theta)$$
 This gives the same answer, because the logarithm is increasing: whatever maximises the product also maximises its logarithm. It avoids a practical problem, which is that multiplying hundreds of small probabilities together drives the result to zero in floating point, while adding their logarithms does not.
 
 ### Our form
-
 $$T_{\text{walk}} \sim \text{Lognormal}(\mu, \sigma^2)$$
+
+The symbol $\sim$ means "follows": the walking time of a transferring passenger is a random value drawn from a log-normal curve.
 
 $$\hat{\mu}, \hat{\sigma} = \arg\max \sum_i \log f(t_i ; \mu, \sigma)$$
 
+| Symbol | Meaning |
+|---|---|
+| $T_{\text{walk}}$ | walking time for one transferring passenger |
+| $t_i$ | approximate walking times, taken as block midpoints |
+| $\mu, \sigma$ | parameters of the fitted curve |
+
+For a log-normal curve the median is $e^{\mu}$, so $\mu \approx 4.7$ gives a median of about 110 seconds, and a larger $\sigma$ gives a longer slow tail.
+
+In practice a library runs the search, for example `scipy.stats.lognorm.fit`. SciPy names the parameters differently: its shape is $\sigma$ and its scale is $e^{\mu}$.
 | Symbol | Meaning |
 |---|---|
 | $T_{\text{walk}}$ | walking time for one transferring passenger |
@@ -282,9 +294,11 @@ $$\hat{\mu}, \hat{\sigma} = \arg\max \sum_i \log f(t_i ; \mu, \sigma)$$
 
 Fitting always returns parameters, even when the family we chose was the wrong one. So the fit has to be checked rather than trusted.
 
-**Q–Q plot.** Plots our observed values against what the fitted curve predicts. A good fit gives points lying close to a straight diagonal line. A curve means the family is wrong. Points drifting off only at the right-hand end mean the tail is poorly captured, which matters more here than it usually would.
+**Q-Q plot.** Q-Q means quantile-quantile. A **quantile** is the value below which a given fraction of the data falls, so the median is the 50% quantile. Suppose 10% of passengers in the data had arrived by 72 s, while the fitted curve says its 10% quantile is 75 s. That is one point, (75, 72), with the curve's value on the horizontal axis and the data's on the vertical. Repeating at 20%, 30% and so on gives the full plot.
 
-**Kolmogorov–Smirnov test.** Measures the biggest gap between our data and the fitted curve, and tells us whether a gap that size is plausible if the fit were correct.
+A good fit puts the points on the diagonal where the two values are equal. Points above it mean real walking times are longer than the curve predicts, and points below it mean shorter. Points that follow the diagonal through the middle but curve upward at the far right mean the slow tail is heavier than the curve allows. That last case matters most here, since slow walkers are the ones a hold rescues. Because the data are in 15-second blocks, the points form steps, which is expected.
+
+**Kolmogorov-Smirnov test.** The cumulative curve of the data and the cumulative curve of the fit are drawn on the same axes, and the statistic is the largest vertical gap between them. If 70% of passengers had arrived by 120 s in the data and the fit says 64%, the gap there is 0.06. A small statistic means a close match. The test also gives a p-value, but with binned data and parameters estimated from the same data it is only approximate, so the size of the gap is the main result.
 
 We fit both log-normal and gamma, compare these two checks, and record which one we chose and why.
 

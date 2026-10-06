@@ -48,6 +48,8 @@ Transferring passengers do not arrive at a steady rate. A REM train arrives, and
 
 Arrivals occur in waves tied to train events rather than as a continuous trickle.
 
+Two terms are used in the formulas below. A **counting process** is a running tally of how many events have occurred, and only ever increases. The **intensity** is the rate at which that tally is increasing at a given moment, in this case measured in passengers per second.
+
 ### General form
 
 A counting process $N(t)$ records how many events have occurred by time $t$. The rate at which they occur is called the intensity, written $\lambda$.

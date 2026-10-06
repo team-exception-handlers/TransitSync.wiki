@@ -10,6 +10,10 @@
 4. [Dwell time and boarding capacity](#4-dwell-time-and-boarding-capacity)
 5. [Queueing at the transfer corridor](#5-queueing-at-the-transfer-corridor)
 6. [Delay propagation and recovery](#6-delay-propagation-and-recovery)
+7. [Prediction error model](#7-prediction-error-model)
+8. [Hold duration search and optimization](#8-hold-duration-search-and-optimization)
+9. [Common random numbers](#9-common-random-numbers)
+10. [Confidence intervals and replication count](#10-confidence-intervals-and-replication-count)
 ---
  
 ## Notation and terms
@@ -27,6 +31,16 @@
 | $\max(a, b)$, $\min(a, b)$ | "max", "min" | the larger or the smaller of the two values |
 | $\arg\max$ | "argument of the maximum" | the input that gives the largest output, as opposed to the output itself |
 | $f^{-1}$ | "inverse of f" | the function that reverses $f$. It is not $1/f$ |
+| $\bar{X}$ | "X bar" | the sample average of $X$ |
+| $Var(X)$ | "variance of X" | how much the values of $X$ vary around their average |
+| $Cov(X,Y)$ | "covariance of X and Y" | how much $X$ and $Y$ vary together |
+| $s$ | "sample standard deviation" | estimated spread of observed results |
+| $SE$ | "standard error" | estimated uncertainty in a sample mean |
+| $R$ | "number of replications" | number of complete simulation runs |
+| $\alpha$ | "alpha" | significance level used when calculating a confidence interval |
+| $\beta$ | "beta" | probability of failing to detect a specified difference |
+| $\delta$ | "delta" | minimum meaningful difference the simulation should be able to detect |
+| $\sigma_D$ | "sigma D" | standard deviation of the paired differences |
  
 **Transit terms**
  
@@ -56,6 +70,16 @@
 | Quantile | The value below which a given fraction of the data falls. The median is the 50% quantile |
 | Marginal | The extra amount from one more unit, for example the extra benefit from one more second of holding |
 | Swept parameter | A parameter with no known value, so the simulation is run across a range of values |
+| $\bar{X}$ | "X bar" | the sample average of $X$ |
+| $Var(X)$ | "variance of X" | how much the values of $X$ vary around their average |
+| $Cov(X,Y)$ | "covariance of X and Y" | how much $X$ and $Y$ vary together |
+| $s$ | "sample standard deviation" | estimated spread of observed results |
+| $SE$ | "standard error" | estimate of how much a sample mean would vary across repeated samples |
+| $R$ | "number of replications" | number of complete simulation runs |
+| $\alpha$ | "alpha" | significance level used when calculating a confidence interval |
+| $\beta$ | "beta" | probability of failing to detect a specified difference |
+| $\delta$ | "delta" | minimum meaningful difference the simulation should be able to detect |
+| $\sigma_D$ | "sigma D" | standard deviation of the paired differences |
  
 ---
 
@@ -401,8 +425,6 @@ $$L = \lambda W$$
 We do not use this directly, since we track individuals rather than averages, but it is the standard relationship and worth recognizing.
  
 ### Our form
- 
-### Our form
 
 Because we simulate individuals rather than averages, we do not need a statistical queueing model. We track the two curves directly, with the departure curve limited by the corridor's capacity:
 
@@ -560,8 +582,104 @@ The observation layer between the simulation and the control strategy. Every val
 Perfect-information mode sets $\kappa = 0$. It is run once and reported explicitly as an upper bound, not as something a real system could achieve.
 
 ---
+## 8. Hold duration search and optimization
 
-## 8. Common random numbers
+### Concept
+
+**Discrete optimization and model predictive control.**
+
+The best hold duration is not necessarily obvious. A longer hold may allow more passengers to connect, but it also delays passengers who are already onboard and may create knock-on delays for trains behind.
+
+Instead of choosing one fixed hold duration, TransitSync evaluates several possible durations and selects the one that gives the best overall result.
+
+### Discrete optimization
+
+The simulation tests candidate hold durations in fixed increments up to the maximum allowed hold.
+
+For example, if the maximum hold is 60 seconds and the increment is 10 seconds, the candidates are:
+
+$$
+0, 10, 20, 30, 40, 50, 60
+$$
+
+For each candidate, the simulation calculates the objective value.
+
+The best candidate is:
+
+$$
+h^* = \arg\max_{h \in H} J(h)
+$$
+
+where:
+
+* $h$ = candidate hold duration
+* $H$ = set of allowed hold durations
+* $J(h)$ = objective value for hold duration $h$
+* $h^*$ = selected hold duration
+
+The objective can combine the benefit to connecting passengers with the cost to onboard passengers and downstream trains.
+
+### Our form
+
+For each candidate hold duration:
+
+1. Estimate how many additional passengers make the connection.
+2. Calculate passenger time saved by those additional connections.
+3. Calculate the time cost to passengers already onboard.
+4. Calculate any downstream or knock-on delay.
+5. Combine these values into the objective.
+6. Select the candidate with the highest objective value.
+
+For example:
+
+$$
+J(h)=Benefit(h)-Cost(h)
+$$
+
+The selected hold is:
+
+$$
+h^*=\arg\max_h J(h)
+$$
+
+A safety or operating cap prevents the optimizer from selecting an impractical hold duration.
+
+### Rolling-horizon optimization
+
+A single optimization at one station is not enough for a full-day simulation because the best decision can change as conditions change.
+
+TransitSync can use a **rolling horizon**.
+
+At each decision point, the system looks ahead over a fixed time window and evaluates the possible decisions for several upcoming trains and stations.
+
+It then applies the current decision and advances the simulation.
+
+When the next decision point is reached, the forward window moves ahead and the optimization is performed again using the latest information.
+
+This is similar to **model predictive control (MPC)**: the system repeatedly predicts what will happen over a future window, chooses the best current action, then re-optimizes as new information becomes available.
+
+### Why we use it
+
+Discrete optimization allows TransitSync to compare practical hold durations instead of assuming that one fixed value is always best.
+
+The rolling horizon allows the decision to adapt to changing conditions such as:
+
+* transfer passenger volume
+* train headways
+* onboard passenger load
+* existing delays
+* downstream congestion
+* available schedule slack
+
+### Where it is used
+
+Hold duration search is used in the **decision engine** to select the recommended hold duration.
+
+Rolling-horizon optimization is used in the **full-day simulation** when decisions need to be updated as the simulated day progresses.
+
+---
+
+## 9. Common random numbers
 
 ### Concept
 
@@ -582,26 +700,26 @@ both simulations can use the same passenger arrivals, walking times, train condi
 
 For two strategies $A$ and $B$, let:
 
-$$\
-D = Y_A - Y_B\
+$$
+D = Y_A-Y_B
 $$
 
 The variance of their difference is:
 
-$$\
-Var(D) = Var(Y_A) + Var(Y_B) - 2Cov(Y_A,Y_B)\
+$$
+Var(D)=Var(Y_A)+Var(Y_B)-2Cov(Y_A,Y_B)
 $$
 
 When the two outputs are positively correlated, the covariance term reduces the variance of the difference.
 
-This means that using the same random scenario can make the comparison more precise without requiring as many simulation replications.
+This makes the comparison more precise without requiring as many simulation replications.
 
 ### Our form
 
 Each replication uses a master random seed. The same seed is used for both strategies being compared:
 
-$$\
-D_r = Y\_{\text{hold},r} - Y\_{\text{no-hold},r}\
+$$
+D_r=Y_{\text{hold},r}-Y_{\text{no-hold},r}
 $$
 
 where:
@@ -613,15 +731,13 @@ where:
 
 The average difference across $R$ replications is:
 
-$$\
-\bar{D} = \frac{1}{R}\sum\_{r=1}^{R}D_r\
 $$
-
-For example, replication 1 might use a particular set of passenger walking times, train delays, and transfer volumes. Both the hold and no-hold strategies use those exact same random inputs. Replication 2 then uses a different random scenario, and so on.
+\bar{D}=\frac{1}{R}\sum_{r=1}^{R}D_r
+$$
 
 ### Independent random substreams
 
-The simulation can also separate random-number generation into independent substreams for different sources of randomness, such as:
+The simulation can separate random-number generation into independent substreams for different sources of randomness, such as:
 
 * passenger walking times
 * transfer group sizes
@@ -654,7 +770,7 @@ Each comparison should record the random seed and scenario configuration so that
 
 ---
 
-## 9. Confidence intervals and replication count
+## 10. Confidence intervals and replication count
 
 ### Concept
 
@@ -675,32 +791,32 @@ TransitSync therefore runs the simulation multiple times and reports:
 
 Suppose a simulation produces $R$ results:
 
-$$\
-Y_1,Y_2,\ldots,Y_R\
+$$
+Y_1,Y_2,\ldots,Y_R
 $$
 
 The sample mean is:
 
-$$\
-\bar{Y} = \frac{1}{R}\sum\_{r=1}^{R}Y_r\
+$$
+\bar{Y}=\frac{1}{R}\sum_{r=1}^{R}Y_r
 $$
 
 The sample standard deviation is:
 
-$$\
-s = \sqrt{\frac{1}{R-1}\sum\_{r=1}^{R}(Y_r-\bar{Y})^2}\
+$$
+s=\sqrt{\frac{1}{R-1}\sum_{r=1}^{R}(Y_r-\bar{Y})^2}
 $$
 
 The standard error of the mean is:
 
-$$\
-SE = \frac{s}{\sqrt{R}}\
+$$
+SE=\frac{s}{\sqrt{R}}
 $$
 
 A confidence interval for the mean is:
 
-$$\
-\bar{Y} \pm t\_{\alpha/2,R-1}SE\
+$$
+\bar{Y}\pm t_{\alpha/2,R-1}SE
 $$
 
 where:
@@ -718,30 +834,28 @@ A 95% confidence interval uses $\alpha=0.05$.
 
 For TransitSync, the most important comparison is often between two strategies under the same random scenario.
 
-Using the paired differences from Section 8:
+Using the paired differences from Section 9:
 
-$$\
-D_r = Y\_{\text{hold},r} - Y\_{\text{no-hold},r}\
+$$
+D_r=Y_{\text{hold},r}-Y_{\text{no-hold},r}
 $$
 
 The average difference is:
 
-$$\
-\bar{D} = \frac{1}{R}\sum\_{r=1}^{R}D_r\
+$$
+\bar{D}=\frac{1}{R}\sum_{r=1}^{R}D_r
 $$
 
 The confidence interval is:
 
-$$\
-\bar{D} \pm t\_{\alpha/2,R-1}\
-\frac{s_D}{\sqrt{R}}\
+$$
+\bar{D}\pm t_{\alpha/2,R-1}
+\frac{s_D}{\sqrt{R}}
 $$
 
 where $s_D$ is the sample standard deviation of the paired differences.
 
 If the confidence interval does not include zero, there is evidence that the two strategies have different average outcomes.
-
-For example, if the confidence interval for the change in passenger delay is entirely below zero, the hold strategy produces lower average delay than the comparison strategy.
 
 ### Choosing the number of replications
 
@@ -749,13 +863,13 @@ More replications generally produce a more precise estimate.
 
 Because:
 
-$$\
-SE=\frac{s}{\sqrt{R}}\
+$$
+SE=\frac{s}{\sqrt{R}}
 $$
 
 the uncertainty decreases approximately with $1/\sqrt{R}$.
 
-This means that increasing the number of replications improves precision, but with diminishing returns. For example, obtaining four times as many replications reduces the standard error by approximately half.
+This means that increasing the number of replications improves precision, but with diminishing returns.
 
 TransitSync can first run a **pilot set of replications** to estimate the variability of the results. That estimate can then be used to determine whether more replications are needed.
 
@@ -765,12 +879,12 @@ When comparing two strategies, the simulation should have enough replications to
 
 A simplified planning formula for paired differences is:
 
-$$\
-R \approx\
-\left(\
-\frac{(z\_{1-\alpha/2}+z\_{1-\beta})\sigma_D}\
-{\delta}\
-\right)^2\
+$$
+R\approx
+\left(
+\frac{(z_{1-\alpha/2}+z_{1-\beta})\sigma_D}
+{\delta}
+\right)^2
 $$
 
 where:
@@ -783,16 +897,6 @@ where:
 * $1-\beta$ = statistical power
 
 The value of $\delta$ should represent a difference that is practically meaningful for TransitSync, rather than simply a very small numerical difference.
-
-### Example
-
-Suppose the team wants to determine whether a holding strategy changes average passenger delay by at least 10 seconds.
-
-A pilot simulation is first used to estimate the standard deviation of the paired differences.
-
-If the estimated variation is large, more replications are required. If the variation is small, fewer replications may be sufficient.
-
-This prevents choosing an arbitrary number of simulation runs without considering how variable the results are.
 
 ### Why we use it
 
@@ -813,4 +917,3 @@ Confidence intervals and replication analysis are used in the **results and anal
 * different operating conditions
 
 The final results should record the number of replications, average outcome, standard deviation, confidence interval, and random-seed configuration so that the analysis can be reproduced.
-

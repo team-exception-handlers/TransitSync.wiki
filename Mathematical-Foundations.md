@@ -158,7 +158,7 @@ Arrivals are driven by train events rather than by the clock. Each train release
 
 $F(x)$ is a **cumulative distribution**: the fraction of the group that has finished walking by time $x$. If $F(100) = 0.4$, then 40% have reached the platform 100 seconds after the train arrived.
 
-The passengers a hold rescues arrive after the Metro was due to leave but before the hold ends:
+The passengers a hold rescues arrive after the connecting train was due to leave but before the hold ends:
 
 $$N(h) = M \cdot \left[F(h + s) - F(s)\right]$$
 
@@ -167,7 +167,7 @@ $$N(h) = M \cdot \left[F(h + s) - F(s)\right]$$
 | $M$ | size of the group released by one train |
 | $F$ | cumulative distribution of walking times, estimated from field measurement |
 | $h$ | hold duration under consideration |
-| $s$ | connection window: time between the REM train arriving and the Metro's scheduled departure |
+| $s$ | connection window: time between the arriving train and the connecting train's scheduled departure, in either direction (REM to Metro, or Metro to REM) |
 
 Example: $M = 60$, $s = 90$ s, $F(90) = 0.45$ and $F(120) = 0.70$. Without a hold, $60 \times 0.45 = 27$ passengers make it. Holding $h = 30$ s adds $60 \times (0.70 - 0.45) = 15$.
 
@@ -211,7 +211,7 @@ Section 2 established that the model needs $F$, the distribution of walking time
 
 A bar chart is not enough. The simulation needs to pick a walking time for each individual passenger, including values that fall between the blocks we measured, and values in the tail where we only saw one or two people. So we fit a smooth curve to the bars and draw from that instead.
 
-The same applies to run times between stations and dwell times at platforms. In every case the spread matters as much as the average, since the spread is what decides how many extra passengers a longer hold catches.
+The same applies to run times between stations. In every case the spread matters as much as the average, since the spread is what decides how many extra passengers a longer hold catches.
 
 ### Choosing a distribution
 

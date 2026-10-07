@@ -611,13 +611,13 @@ For each candidate, the simulation calculates the objective value.
 The best candidate is:
 
 $$
-h^* = \arg\max_{h \in H} J(h)
+h^* = \arg\max_{h \in X} J(h)
 $$
 
 where:
 
 * $h$ = candidate hold duration
-* $H$ = set of allowed hold durations
+* $X$ = set of allowed hold durations
 * $J(h)$ = objective value for hold duration $h$
 * $h^*$ = selected hold duration
 
@@ -637,7 +637,7 @@ For each candidate hold duration:
 For example:
 
 $$
-J(h)=Benefit(h)-Cost(h)
+J(h) = \text{Benefit}(h) - \text{Cost}(h)
 $$
 
 The selected hold is:
@@ -646,11 +646,11 @@ $$
 h^*=\arg\max_h J(h)
 $$
 
-A safety or operating cap prevents the optimizer from selecting an impractical hold duration.
+The simulator enforces a maximum hold, so an impractical duration cannot be applied.
 
 ### Rolling-horizon optimization
 
-A single optimization at one station is not enough for a full-day simulation because the best decision can change as conditions change.
+A hold that is best at one station can delay a train that passengers need further along, so the best hold depends on the holds chosen at other stations.
 
 TransitSync can use a **rolling horizon**.
 
@@ -673,13 +673,13 @@ The rolling horizon allows the decision to adapt to changing conditions such as:
 * onboard passenger load
 * existing delays
 * downstream congestion
-* available schedule slack
+* the connection window
 
 ### Where it is used
 
 Hold duration search is used in the **decision engine** to select the recommended hold duration.
 
-Rolling-horizon optimization is used in the **full-day simulation** when decisions need to be updated as the simulated day progresses.
+Rolling-horizon optimization is used by the coordinated strategy (US-2.6), which chooses holds across several stations together.
 
 ---
 

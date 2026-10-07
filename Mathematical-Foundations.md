@@ -992,3 +992,82 @@ Confidence intervals and replication analysis are used in the **results and anal
 * different operating conditions
 
 The final results should record the number of replications, average outcome, standard deviation, confidence interval, and random-seed configuration so that the analysis can be reproduced.
+
+---
+
+## 11. Sensitivity analysis
+
+### Concept
+
+**One-at-a-time sensitivity analysis and finite-difference approximation.**
+
+Several inputs to the simulation are uncertain, such as transfer volume, walking-time spread, and prediction error. Some of them change the result a lot and some barely change it.
+
+Sensitivity analysis measures which is which. It changes one input at a time across its plausible range, keeps every other input at its default, and records how much the result moves.
+
+### General form
+
+The sensitivity of an output $Y$ to an input $x_i$ is how much $Y$ changes when $x_i$ changes and everything else stays fixed. In calculus this is the **partial derivative**:
+
+$$
+\frac{\partial Y}{\partial x_i}
+$$
+
+"Partial" means all the other inputs are held fixed.
+
+The simulation has no formula that can be differentiated, so the derivative is approximated with a **finite difference**: change the input by a small amount $\Delta$ and see how far the output moves.
+
+$$
+\frac{\partial Y}{\partial x_i} \approx \frac{Y(x_i + \Delta) - Y(x_i)}{\Delta}
+$$
+
+### Our form
+
+What matters is the total effect of a parameter across its whole plausible range, so the two ends of the range are used instead of a small step:
+
+$$
+S_i = \left| Y(x_i^{\text{high}}) - Y(x_i^{\text{low}}) \right|
+$$
+
+where:
+
+* $Y$ = the output being measured, by default the average net benefit of holding
+* $x_i^{\text{low}}, x_i^{\text{high}}$ = the low and high ends of the plausible range for parameter $i$
+* $S_i$ = sensitivity of the result to parameter $i$
+
+For each parameter:
+
+1. Set every parameter to its default.
+2. Run the simulation with the parameter at its low value.
+3. Run it again with the parameter at its high value.
+4. Calculate $S_i$.
+
+The parameters are then sorted by $S_i$ and drawn as horizontal bars from longest to shortest. This is called a **tornado chart**, because of its shape.
+
+Example with illustrative numbers, where the default result is 1,000 passenger-seconds:
+
+| Parameter | Low | High | $Y$ at low | $Y$ at high | $S_i$ |
+|---|---|---|---|---|---|
+| Transfer volume $M$ | 40 | 120 | -600 | 2,800 | 3,400 |
+| Onboard load $L$ | 100 | 200 | 1,900 | 200 | 1,700 |
+| Corridor capacity $C$ | 20 | 40 | 950 | 1,050 | 100 |
+
+Transfer volume and onboard load matter a lot. Corridor capacity barely moves the result.
+
+### Why we use it
+
+Not every uncertain input can be measured, so the analysis shows where the uncertainty matters:
+
+* A parameter with a large $S_i$ that is labelled **assumed** is the one to measure next.
+* A parameter with a small $S_i$ can be fixed at its default, so the answer does not depend on how well it is known.
+
+It also keeps the full sweep feasible. The number of runs in a sweep is the number of values for each parameter multiplied together. With 10 parameters at 5 values each that is $5^{10}$, almost 10 million combinations. One-at-a-time analysis needs only $2 \times 10 + 1 = 21$ runs, and every parameter it removes from the sweep divides the total by the number of values it would have taken.
+
+Every run uses the same seeds (section 9), so a difference between the low and high runs comes from the parameter and not from random luck.
+
+One limit: changing one parameter at a time cannot detect interactions, where a parameter matters only in combination with another. The break-even surface (section 2) covers the main one, transfer volume against headway.
+
+### Where it is used
+
+Sensitivity analysis is used in the **results and analysis layer**. It is run early, before the full sweep, because its result decides which parameters the sweep needs to include. The tornado chart shows each parameter's provenance label next to its bar.
+

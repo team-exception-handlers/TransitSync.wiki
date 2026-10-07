@@ -43,6 +43,10 @@
 | $\beta$ | "beta" | probability of failing to detect a specified difference |
 | $\delta$ | "delta" | minimum meaningful difference the simulation should be able to detect |
 | $\sigma_D$ | "sigma D" | standard deviation of the paired differences |
+| $G$ | "loop gain" | The total effect of a disturbance after it travels around a feedback loop |
+| $a_i$ | "a sub i" | Attenuation factor for one step of disturbance propagation |
+| $\rho(A)$ | "spectral radius of A" | The largest absolute value of the eigenvalues of matrix $A$; used to assess whether repeated disturbances decay or grow |
+| $\lambda_i$ | "lambda sub i" | An eigenvalue of matrix $A$ |
  
 **Transit terms**
  

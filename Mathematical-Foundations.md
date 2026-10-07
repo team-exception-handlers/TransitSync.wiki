@@ -1037,6 +1037,8 @@ $$
 ### Our form
 
 What matters is the total effect of a parameter across its whole range, so the two ends of the range are used instead of a small step:
+**TransitSync uses a range-based sensitivity measure rather than estimating the derivative directly.** It compares the result at the low and high ends of a parameter's realistic range:
+
 
 $$
 S_i = \left| Y(x_i^{\text{high}}) - Y(x_i^{\text{low}}) \right|
@@ -1064,7 +1066,7 @@ For example, if changing transfer volume from 40 to 120 passengers changes the r
 Not every uncertain input can be measured, so the analysis shows where the uncertainty matters:
 
 * A parameter with a large $S_i$ that is labelled **assumed** is the one to measure next.
-* A parameter with a small $S_i$ can be fixed at its default, so the answer does not depend on how well it is known.
+* A parameter with a small $S_i$ can be fixed at its default, so the answer does not depend on how well it is known. It has little effect over the tested range, so it may not need further measurement or a detailed sweep.
 
 It also keeps the full sweep manageable. The number of settings in a sweep is the number of values for each parameter multiplied together. With 10 parameters at 5 values each, that is almost 10 million settings.
 

@@ -1067,3 +1067,112 @@ One limit is that changing one parameter at a time cannot detect cases where a p
 ### Where it is used
 
 Sensitivity analysis is used in the **results and analysis layer**. It is run early, before the full sweep, because its result decides which parameters the sweep needs to include.
+
+---
+
+## 12. Loop gain
+
+**Concept:** Feedback system stability; spectral radius
+
+### The observation
+
+A delay or disruption at one station can affect the next station, which can affect another train, which can eventually feed back into the original part of the network.
+
+This creates a **feedback loop**. If each step of the loop reduces the disturbance, the effect eventually dies out. If the loop passes enough of the disturbance back into the system, the effect can persist or grow.
+
+Loop gain measures this effect.
+
+### General form
+
+For a simple loop with per-hop attenuation factors $a_1,a_2,\ldots,a_n$, the total loop gain is the product:
+
+$$
+G = \prod_{i=1}^{n} a_i
+$$
+
+The interpretation is:
+
+* $G < 1$: the disturbance decays each time it travels around the loop.
+* $G = 1$: the disturbance neither grows nor decays.
+* $G > 1$: the disturbance grows as it circulates through the loop.
+
+For a network with multiple interacting loops, the equivalent measure is the **spectral radius** of the system matrix $A$:
+
+$$
+\rho(A)=\max_i |\lambda_i|
+$$
+
+where $\lambda_i$ are the eigenvalues of $A$.
+
+The stability condition is:
+
+$$
+\rho(A)<1
+$$
+
+A spectral radius below 1 means that repeated propagation of a disturbance becomes smaller over time.
+
+### Our form
+
+TransitSync represents the influence between connected stations or train movements as a set of propagation factors.
+
+For example, suppose a disturbance passes through three stages with attenuation factors:
+
+$$
+a_1=0.8,\qquad a_2=0.6,\qquad a_3=0.5
+$$
+
+The loop gain is:
+
+$$
+G=0.8(0.6)(0.5)=0.24
+$$
+
+Only 24% of the original disturbance remains after one complete cycle. Repeating the cycle makes the disturbance progressively smaller.
+
+If instead:
+
+$$
+G=1.2
+$$
+
+the disturbance becomes 20% larger after each cycle, indicating an unstable feedback loop.
+
+For multiple interacting station loops, the propagation factors form a matrix:
+
+$$
+A=
+\begin{bmatrix}
+a_{11} & a_{12} & \cdots\\
+a_{21} & a_{22} & \cdots\\
+\vdots & \vdots & \ddots
+\end{bmatrix}
+$$
+
+The spectral radius $\rho(A)$ provides a single measure of whether disturbances tend to decay or amplify across the network.
+
+### Why we use it
+
+This provides a mathematical way to distinguish **recovering systems** from systems where delays can reinforce one another.
+
+A system with:
+
+$$
+\rho(A)<1
+$$
+
+tends to absorb disturbances over repeated propagation, while:
+
+$$
+\rho(A)>1
+$$
+
+indicates that disturbances can amplify without additional recovery mechanisms.
+
+This is useful when evaluating full-day operation because a hold that looks harmless at one station could contribute to a larger feedback effect when its delay propagates through several connected trains and stations.
+
+### Where we use it
+
+Loop-gain analysis is used in the **full-day simulation and decision analysis** to identify conditions where delay propagation can become self-reinforcing.
+
+It provides a stability check alongside the direct delay-propagation calculations in Section 6.

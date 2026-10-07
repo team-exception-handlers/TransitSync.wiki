@@ -343,7 +343,7 @@ The **REM** is automated. A train stops, the doors open for a set period, and th
 
 The **Metro** is not. The front-cab operator controls the doors manually, watching the platform and closing when boarding looks finished. Dwell therefore varies with demand, not through a mechanism but through a human decision.
 
-This distinction matters more than it first appears. On the REM, a hold costs exactly the hold duration and nothing more, but anyone who cannot get through the doors in the fixed window is left behind. On the Metro, a hold that brings a large group to the platform also lengthens the subsequent dwell, so the cost exceeds the hold itself.
+On the REM, a hold costs exactly the hold duration and nothing more, but anyone who cannot get through the doors in the fixed window is left behind. On the Metro, a hold that brings a large group to the platform also lengthens the subsequent dwell, so the cost exceeds the hold itself.
 
 It is also worth noting that the Metro operator is already making an informal version of the decision this project formalises: someone in the cab sees people approaching and waits a moment. Our system does not introduce holding to a network without it. It asks whether that judgment could be made better with information the operator does not have.
 

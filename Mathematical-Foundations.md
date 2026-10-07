@@ -15,6 +15,7 @@
 9. [Common random numbers](#9-common-random-numbers)
 10. [Confidence intervals and replication count](#10-confidence-intervals-and-replication-count)
 11. [Sensitivity Analysis](#11-Sensitivity-analysis)
+12. [Loop gain](#12-loop-gain)
 ---
  
 ## Notation and terms

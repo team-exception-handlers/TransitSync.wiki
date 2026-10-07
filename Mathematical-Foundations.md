@@ -676,10 +676,7 @@ The rolling horizon allows the decision to adapt to changing conditions such as:
 * the connection window
 
 ### Where it is used
-
-Hold duration search is used in the **decision engine** to select the recommended hold duration.
-
-Rolling-horizon optimization is used by the coordinated strategy (US-2.6), which chooses holds across several stations together.
+Rolling-horizon optimization is used in the **full-day simulation** when decisions need to be updated as the simulated day progresses.
 
 ---
 ## 9. Common random numbers
@@ -769,10 +766,7 @@ This is especially useful when comparing:
 The goal is **not** to make simulation variance disappear. The goal is to reduce the random variation in the **difference between strategies**, making it easier to determine whether an observed improvement is caused by the strategy itself.
 
 ### Where it is used
-
-Common random numbers are used whenever two strategies are compared. The seed and stream separation are built in US-1.1 (task *Implement seed management and stream separation*), and the paired runs are in US-6.3 (task *Implement paired run execution on matched seeds*).
-
-Each comparison should record the random seed and scenario configuration so that the result can be reproduced.
+Common random numbers are used in the **simulation and decision engine** when comparing alternative strategies.
 
 ---
 

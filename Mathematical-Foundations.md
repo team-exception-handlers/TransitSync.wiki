@@ -346,6 +346,14 @@ A good fit puts the points on the diagonal where the two values are equal. Point
 
 We fit both log-normal and gamma, compare these two checks, and record which one we chose and why.
 
+### Why we use it
+
+Walking times differ from person to person, and that variation decides how many extra passengers a longer hold catches. A single average is not enough to compare a 30 second hold with a 60 second one.
+
+Fitting a curve turns a few counts in 15-second blocks into something the simulation can draw from, including values between the blocks and in the slow tail. The same method is used for run times between stations.
+
+Checking the fit matters because a curve that misses the slow tail would make holding look less useful than it is.
+
 ### Where we use it
 
 Fitted once from the field measurements and archived schedule data, then written into the configuration file. The simulation reads those parameters and samples from them. No fitting happens while the simulation runs.
@@ -424,6 +432,18 @@ $\beta_b$ and $\beta_a$ are taken from TCRP Report 13, *Rail Transit Capacity*, 
 
 Train capacity figures for the Azur and MR-73 rolling stock are published by the manufacturer and operator.
 
+### Why we use it
+
+Holding would look cheaper than it is if every train had a fixed stop and anyone could board. This section adds the limits that prevent that.
+
+The two networks are modelled differently because they are operated differently:
+
+* **REM:** the doors close on schedule, so a hold does not lengthen the stop, but a large group may not fit through the doors in time and some are left behind.
+* **Metro:** the operator controls the doors, so a hold that brings a large group also lengthens the stop and delays the trains behind it.
+
+Passengers left behind feed directly into the missed-connection results.
+
+
 ### Where we use it
 
 Train boarding in the simulation engine. The boarding constraint is applied at every stop, and dwell is recalculated per stop on the Metro side.
@@ -475,7 +495,15 @@ The last line needs unpacking. $A(t)$ answers "how many people have arrived by t
 Note this is the inverse function, not one divided by $A$.
 
 So the difference between the two is how long that passenger spent waiting. In code this is simply the gap between two timestamps on the same passenger record, which is why the simulation does not need the curves at all. They are the way to reason about it on paper.
- 
+
+### Why we use it
+
+A crowded transfer takes longer than an empty one even though the walking distance is the same, because the corridor can only pass so many people per minute.
+
+This matters most at high transfer volume, which is when holding looks most attractive. Modelling the queue shows what happens as volume passes the corridor's capacity, instead of assuming everyone walks through freely.
+
+Each passenger's timestamps are enough to produce the queue, so the only new number needed is the corridor capacity $C$, measured on site.
+
 ### Where we use it
  
 Passenger movement between platforms. The capacity $C$ is measured on site at each interchange, as described in the field data collection plan.
@@ -531,6 +559,18 @@ The first pair constitutes the entire knock-on delay model. Each train takes the
 The absorption expression determines whether delay accumulates over a service day. If holds consume less than the available layover, lateness dissipates at each terminus. If they consume more, the excess carries forward and the line runs progressively later as the day proceeds. The effect is only observable over several hours, which is why full-day simulation forms part of the evaluation.
 
 The separation constraint is enforced by the simulator rather than by any control strategy, so no strategy can bypass it.
+
+### Why we use it
+
+A hold does not only affect the held train. The train behind cannot close the gap to it, so it slows as well, and that delay can pass along the line.
+
+These two rules let TransitSync measure:
+
+* how much knock-on delay a hold causes
+* how long the line takes to recover
+* whether lateness builds up over a full service day
+
+The separation rule is enforced by the simulator, not by any strategy, so a strategy cannot look better by ignoring it.
 
 ### Where we use it
 
@@ -603,6 +643,16 @@ $\mu(\tau)$ and $\sigma(\tau)$ are estimated by comparing what was predicted wit
 **$\kappa$ is swept.** Like $M$ in section 2, it has no single correct value, so the simulation is run across a range of values. $\kappa = 1$ reproduces the error level seen in the real data, $\kappa < 1$ simulates better prediction than exists today, and $\kappa > 1$ simulates worse.
 
 The sweep gives the project's accuracy threshold: how large the error can get before coordination stops being worthwhile. Better train position data is what CBTC provides (the new signalling system being installed on the Metro's blue line), so this turns "better data would help" into a number.
+
+### Why we use it
+
+A real controller never knows exactly when a train will arrive. Giving the simulated controller a prediction with realistic error means the results describe what a deployable system could achieve.
+
+Sweeping the error multiplier $\kappa$ also answers a question that is otherwise only argued: how accurate do predictions need to be before coordination is worthwhile?
+
+Arrival times, passenger counts and onboard loads each have their own multiplier, so the project can see which improvement matters more.
+
+Perfect-information mode ($\kappa = 0$) gives the upper bound, so the cost of imperfect information can be shown.
 
 ### Where we use it
 

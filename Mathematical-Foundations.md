@@ -1054,7 +1054,9 @@ Not every uncertain input can be measured, so the analysis shows where the uncer
 * A parameter with a large $S_i$ that is labelled **assumed** is the one to measure next.
 * A parameter with a small $S_i$ can be fixed at its default, so the answer does not depend on how well it is known.
 
-It also keeps the full sweep manageable. The number of settings in a sweep is the number of values for each parameter multiplied together. With 10 parameters at 5 values each, that is almost 10 million settings. One-at-a-time analysis needs only 21 settings: a low and a high for each of the 10 parameters, plus one default setting as the reference line on the chart. Every parameter it removes from the sweep shrinks the total.
+It also keeps the full sweep manageable. The number of settings in a sweep is the number of values for each parameter multiplied together. With 10 parameters at 5 values each, that is almost 10 million settings.
+
+The one-at-a-time analysis needs far fewer. Each parameter is tested at two values, a low and a high, so 10 parameters need 10 × 2 = 20 settings. One more setting, with every parameter at its default, gives the reference line on the chart. That makes 20 + 1 = 21 settings.
 
 Each setting is still run several times (section 10). With 20 runs per setting, the 21 settings come to 420 runs, compared with almost 200 million for the full sweep.
 

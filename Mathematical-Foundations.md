@@ -1003,7 +1003,7 @@ The final results should record the number of replications, average outcome, sta
 
 Several inputs to the simulation are uncertain, such as transfer volume, walking-time spread, and prediction error. Some of them change the result a lot and some barely change it.
 
-Sensitivity analysis measures which is which. It changes one input at a time across its plausible range, keeps every other input at its default, and records how much the result moves.
+Sensitivity analysis finds out which is which. It changes one input at a time across its plausible range, keeps every other input at its default, and records how much the result moves.
 
 ### General form
 
@@ -1031,9 +1031,9 @@ $$
 
 where:
 
-* $Y$ = the output being measured, by default the average net benefit of holding
+* $Y$ = the result being measured, by default the average net benefit of holding
 * $x_i^{\text{low}}, x_i^{\text{high}}$ = the low and high ends of the plausible range for parameter $i$
-* $S_i$ = sensitivity of the result to parameter $i$
+* $S_i$ = how much the result changes because of parameter $i$
 
 For each parameter:
 
@@ -1044,15 +1044,7 @@ For each parameter:
 
 The parameters are then sorted by $S_i$ and drawn as horizontal bars from longest to shortest. This is called a **tornado chart**, because of its shape.
 
-Example with illustrative numbers, where the default result is 1,000 passenger-seconds:
-
-| Parameter | Low | High | $Y$ at low | $Y$ at high | $S_i$ |
-|---|---|---|---|---|---|
-| Transfer volume $M$ | 40 | 120 | -600 | 2,800 | 3,400 |
-| Onboard load $L$ | 100 | 200 | 1,900 | 200 | 1,700 |
-| Corridor capacity $C$ | 20 | 40 | 950 | 1,050 | 100 |
-
-Transfer volume and onboard load matter a lot. Corridor capacity barely moves the result.
+For example, if changing transfer volume from 40 to 120 passengers changes the result by 3,400 passenger-seconds, while changing corridor capacity from 20 to 40 passengers per minute changes it by only 100, then transfer volume matters far more than corridor capacity.
 
 ### Why we use it
 
@@ -1061,13 +1053,12 @@ Not every uncertain input can be measured, so the analysis shows where the uncer
 * A parameter with a large $S_i$ that is labelled **assumed** is the one to measure next.
 * A parameter with a small $S_i$ can be fixed at its default, so the answer does not depend on how well it is known.
 
-It also keeps the full sweep feasible. The number of runs in a sweep is the number of values for each parameter multiplied together. With 10 parameters at 5 values each that is $5^{10}$, almost 10 million combinations. One-at-a-time analysis needs only $2 \times 10 + 1 = 21$ runs, and every parameter it removes from the sweep divides the total by the number of values it would have taken.
+It also keeps the full sweep manageable. The number of runs in a sweep is the number of values for each parameter multiplied together. With 10 parameters at 5 values each, that is almost 10 million combinations. One-at-a-time analysis needs only 21 runs, and every parameter it removes from the sweep shrinks the total.
 
 Every run uses the same seeds (section 9), so a difference between the low and high runs comes from the parameter and not from random luck.
 
-One limit: changing one parameter at a time cannot detect interactions, where a parameter matters only in combination with another. The break-even surface (section 2) covers the main one, transfer volume against headway.
+One limit is that changing one parameter at a time cannot detect interactions, where a parameter only matters in combination with another. The break-even surface (section 2) covers the main one, transfer volume against headway.
 
 ### Where it is used
 
-Sensitivity analysis is used in the **results and analysis layer**. It is run early, before the full sweep, because its result decides which parameters the sweep needs to include. The tornado chart shows each parameter's provenance label next to its bar.
-
+Sensitivity analysis is used in the **results and analysis layer**. It is run early, before the full sweep, because its result decides which parameters the sweep needs to include.

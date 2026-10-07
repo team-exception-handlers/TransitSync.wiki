@@ -14,6 +14,7 @@
 8. [Hold duration search and optimization](#8-hold-duration-search-and-optimization)
 9. [Common random numbers](#9-common-random-numbers)
 10. [Confidence intervals and replication count](#10-confidence-intervals-and-replication-count)
+11. [Sensitivity Analysis](#11-Sensitivity-analysis)
 ---
  
 ## Notation and terms
@@ -1003,11 +1004,11 @@ The final results should record the number of replications, average outcome, sta
 
 Several inputs to the simulation are uncertain, such as transfer volume, walking-time spread, and prediction error. Some of them change the result a lot and some barely change it.
 
-Sensitivity analysis finds out which is which. It changes one input at a time across its plausible range, keeps every other input at its default, and records how much the result moves.
+Sensitivity analysis finds out which is which. It changes one input at a time across the range of values it could realistically take, keeps every other input at its default, and records how much the result moves.
 
 ### General form
 
-The sensitivity of an output $Y$ to an input $x_i$ is how much $Y$ changes when $x_i$ changes and everything else stays fixed. In calculus this is the **partial derivative**:
+The sensitivity of a result $Y$ to an input $x_i$ is how much $Y$ changes when $x_i$ changes and everything else stays the same. In calculus this is the **partial derivative**:
 
 $$
 \frac{\partial Y}{\partial x_i}
@@ -1015,7 +1016,7 @@ $$
 
 "Partial" means all the other inputs are held fixed.
 
-The simulation has no formula that can be differentiated, so the derivative is approximated with a **finite difference**: change the input by a small amount $\Delta$ and see how far the output moves.
+The simulation is not a formula that can be differentiated, so the change is estimated instead. Move the input by a small amount $\Delta$ and see how far the result moves. This is called a **finite difference**.
 
 $$
 \frac{\partial Y}{\partial x_i} \approx \frac{Y(x_i + \Delta) - Y(x_i)}{\Delta}
@@ -1023,7 +1024,7 @@ $$
 
 ### Our form
 
-What matters is the total effect of a parameter across its whole plausible range, so the two ends of the range are used instead of a small step:
+What matters is the total effect of a parameter across its whole range, so the two ends of the range are used instead of a small step:
 
 $$
 S_i = \left| Y(x_i^{\text{high}}) - Y(x_i^{\text{low}}) \right|
@@ -1032,7 +1033,7 @@ $$
 where:
 
 * $Y$ = the result being measured, by default the average net benefit of holding
-* $x_i^{\text{low}}, x_i^{\text{high}}$ = the low and high ends of the plausible range for parameter $i$
+* $x_i^{\text{low}}, x_i^{\text{high}}$ = the lowest and highest values that parameter $i$ could realistically take
 * $S_i$ = how much the result changes because of parameter $i$
 
 For each parameter:
@@ -1053,11 +1054,13 @@ Not every uncertain input can be measured, so the analysis shows where the uncer
 * A parameter with a large $S_i$ that is labelled **assumed** is the one to measure next.
 * A parameter with a small $S_i$ can be fixed at its default, so the answer does not depend on how well it is known.
 
-It also keeps the full sweep manageable. The number of runs in a sweep is the number of values for each parameter multiplied together. With 10 parameters at 5 values each, that is almost 10 million combinations. One-at-a-time analysis needs only 21 runs, and every parameter it removes from the sweep shrinks the total.
+It also keeps the full sweep manageable. The number of settings in a sweep is the number of values for each parameter multiplied together. With 10 parameters at 5 values each, that is almost 10 million settings. One-at-a-time analysis needs only 21 settings: a low and a high for each of the 10 parameters, plus one default setting as the reference line on the chart. Every parameter it removes from the sweep shrinks the total.
 
-Every run uses the same seeds (section 9), so a difference between the low and high runs comes from the parameter and not from random luck.
+Each setting is still run several times (section 10). With 20 runs per setting, the 21 settings come to 420 runs, compared with almost 200 million for the full sweep.
 
-One limit is that changing one parameter at a time cannot detect interactions, where a parameter only matters in combination with another. The break-even surface (section 2) covers the main one, transfer volume against headway.
+Every run uses the same seeds (section 9), so a difference between the low and high results comes from the parameter and not from random luck.
+
+One limit is that changing one parameter at a time cannot detect cases where a parameter only matters when another has a certain value. The break-even surface (section 2) covers the main one, transfer volume against headway.
 
 ### Where it is used
 

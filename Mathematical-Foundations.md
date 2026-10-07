@@ -682,14 +682,13 @@ Hold duration search is used in the **decision engine** to select the recommende
 Rolling-horizon optimization is used by the coordinated strategy (US-2.6), which chooses holds across several stations together.
 
 ---
-
 ## 9. Common random numbers
 
 ### Concept
 
 **Variance reduction, paired difference testing, and independent random substreams.**
 
-The simulation contains random events such as passenger walking times, transfer group sizes, dwell-time variation, and disruptions. If two strategies are tested using completely different random scenarios, some of the difference in their results may come from randomness rather than from the strategies themselves.
+The simulation contains random events such as passenger walking times, transfer group sizes, run times between stations, and disruptions. If two strategies are tested using completely different random scenarios, some of the difference in their results may come from randomness rather than from the strategies themselves.
 
 Common random numbers solve this by giving different strategies the **same underlying random scenario**.
 
@@ -705,13 +704,13 @@ both simulations can use the same passenger arrivals, walking times, train condi
 For two strategies $A$ and $B$, let:
 
 $$
-D = Y_A-Y_B
+D = Y_A - Y_B
 $$
 
 The variance of their difference is:
 
 $$
-Var(D)=Var(Y_A)+Var(Y_B)-2Cov(Y_A,Y_B)
+\text{Var}(D) = \text{Var}(Y_A) + \text{Var}(Y_B) - 2\,\text{Cov}(Y_A, Y_B)
 $$
 
 When the two outputs are positively correlated, the covariance term reduces the variance of the difference.
@@ -720,10 +719,10 @@ This makes the comparison more precise without requiring as many simulation repl
 
 ### Our form
 
-Each replication uses a master seed and reproducible random substreams. The same underlying random scenario is used for both strategies being compared:
+Each replication $r$ has its own master seed. Both strategies in that replication use the same seed, so they see the same random scenario, while different replications use different seeds and so cover different scenarios. The difference in each replication is:
 
 $$
-D_r=Y_{\text{hold},r}-Y_{\text{no-hold},r}
+D_r = Y_{\text{hold},r} - Y_{\text{no-hold},r}
 $$
 
 where:
@@ -736,7 +735,7 @@ where:
 The average difference across $R$ replications is:
 
 $$
-\bar{D}=\frac{1}{R}\sum_{r=1}^{R}D_r
+\bar{D} = \frac{1}{R}\sum_{r=1}^{R} D_r
 $$
 
 ### Independent random substreams
@@ -745,11 +744,14 @@ The simulation can separate random-number generation into independent substreams
 
 * passenger walking times
 * transfer group sizes
-* dwell-time variation
+* run times between stations
 * disruptions
 * onboard passenger loads
+* prediction errors (section 7)
 
 This prevents changing one random input from unintentionally shifting all the other random draws.
+
+Prediction errors especially need their own stream, because different strategies make different numbers of decisions. If the errors shared a stream with the walking times, a strategy that decides more often would shift every walking time after it, and the two runs would no longer have the same passengers.
 
 For example, changing the walking-time distribution should not cause a completely different sequence of disruption events.
 
@@ -768,7 +770,7 @@ The goal is **not** to make simulation variance disappear. The goal is to reduce
 
 ### Where it is used
 
-Common random numbers are used in the **simulation and decision engine** when comparing alternative strategies.
+Common random numbers are used whenever two strategies are compared. The seed and stream separation are built in US-1.1 (task *Implement seed management and stream separation*), and the paired runs are in US-6.3 (task *Implement paired run execution on matched seeds*).
 
 Each comparison should record the random seed and scenario configuration so that the result can be reproduced.
 

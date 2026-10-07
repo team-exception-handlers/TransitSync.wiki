@@ -46,7 +46,7 @@
 | $G$ | "loop gain" | The total effect of a disturbance after it travels around a feedback loop |
 | $a_i$ | "a sub i" | Attenuation factor for one step of disturbance propagation |
 | $\rho(A)$ | "spectral radius of A" | The largest absolute value of the eigenvalues of matrix $A$; used to assess whether repeated disturbances decay or grow |
-| $\lambda_i$ | "lambda sub i" | An eigenvalue of matrix $A$ |
+| $\lambda_i$ | "lambda sub i" | The $i$th eigenvalue of matrix $A$ |
  
 **Transit terms**
  
@@ -90,6 +90,13 @@
 | Replication | One complete run of the simulation |
 | Paired difference | The difference between two strategies evaluated under the same random scenario |
 | Random substream | A separate sequence of random values used for one source of randomness |
+| Feedback loop | A chain of effects that eventually influences the part of the system where the chain started |
+| Attenuation | Reduction in the size or effect of a disturbance as it propagates through the system |
+| Loop gain | The total multiplication of a disturbance after it travels around a feedback loop |
+| Spectral radius | The largest absolute value of the eigenvalues of a matrix; used to assess whether repeated effects decay or grow |
+| Eigenvalue | A value describing how a particular direction or pattern is scaled by a matrix |
+| Propagation matrix | A matrix describing how a disturbance at one part of the system affects another part |
+| Stability | The tendency of disturbances to decay rather than grow as they propagate through the system |
  
 ---
 

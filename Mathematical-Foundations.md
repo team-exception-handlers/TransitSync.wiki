@@ -121,6 +121,18 @@ $$\text{Hold if } \text{Benefit}(h) > \text{Cost}(h)$$
 
 The weighting $w$ is needed because waiting on a platform and sitting on a train are not experienced equally, even when they last the same amount of time. Waiting is generally worse, so the two are weighted differently. The ratio comes from the rider survey.
 
+### Why we use it
+
+Holding a train helps some passengers and delays others. The break-even calculation puts both sides into one number, so TransitSync can decide whether a hold is worth it.
+
+It uses passenger-seconds instead of headcount. For example, 30 passengers who each save 20 minutes gain 600 passenger-minutes, while 800 passengers who each lose 40 seconds lose about 533, so the small group wins.
+
+Because the decision is one clear inequality, it can be:
+
+* checked by hand
+* reported with both the benefit and the cost shown
+* negative, which is a valid result when the cost is larger
+
 ### Where we use it
 
 This is the core of the decision engine. It is implemented as a pure function with no dependency on simulator state, so it can be unit tested against values calculated by hand and explained independently in the final report.
@@ -211,6 +223,19 @@ This creates a trade-off: initially, additional holding can rescue many passenge
 The exact location of this point depends on the shape of the walking-time distribution $F$, which is why field measurement is important. A narrow distribution means passengers arrive within a relatively short window, so most potential connections are recovered quickly. A wider distribution with a longer tail means additional passengers continue arriving later, potentially making longer holds worthwhile.
 
 The mean walking time alone is therefore not enough to characterize the decision. The distribution and especially its tail determine how many passengers can potentially be recovered by extending the hold.
+
+### Why we use it
+
+How many extra passengers a hold catches depends on how arrivals are spread out after a train comes in. A constant rate cannot show this, so TransitSync models arrivals as a wave tied to each train.
+
+This also connects the field work directly to the result, since the shape of $F$ decides where the best hold falls.
+
+The model responds to conditions such as:
+
+* the size of the transferring group
+* the walking-time distribution at each station and direction
+* the connection window
+
 
 ### Where we use it
 

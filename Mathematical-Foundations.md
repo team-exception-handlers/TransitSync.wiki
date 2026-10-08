@@ -1128,7 +1128,7 @@ A spectral radius below 1 means that repeated propagation of a disturbance becom
 
 ### Our form
 
-TransitSync represents the influence between connected stations or train movements as a set of propagation factors.
+If holds at different stations could trigger one another, the influence of each on the next would be written as a propagation factor. The numbers below are made up to show the arithmetic.
 
 For example, suppose a disturbance passes through three stages with attenuation factors:
 
@@ -1165,7 +1165,7 @@ $$
 
 The spectral radius $\rho(A)$ provides a single measure of whether disturbances tend to decay or amplify across the network.
 
-### Why we use it
+### Why we would use it
 
 This provides a mathematical way to distinguish **recovering systems** from systems where delays can reinforce one another.
 
@@ -1183,10 +1183,9 @@ $$
 
 indicates that disturbances can amplify without additional recovery mechanisms.
 
-This is useful when evaluating full-day operation because a hold that looks harmless at one station could contribute to a larger feedback effect when its delay propagates through several connected trains and stations.
+It is included because the project's scope can grow. Once holds at one station can trigger holds at another, a hold that looks harmless locally could circulate through several stations, and loop gain is the check for whether that dies out or grows.
 
-### Where we use it
+### Where we would use it
+Loop gain is not calculated in the current scope. A feedback loop through the controller needs one hold to be able to trigger another, and the controller only protects REM to Metro connections. A Metro line held at McGill arrives late at Berri, but no controller operates there, so no second hold is triggered and the chain ends.
 
-Loop-gain analysis is used in the **full-day simulation and decision analysis** to identify conditions where delay propagation can become self-reinforcing.
-
-It provides a stability check alongside the direct delay-propagation calculations in Section 6.
+Loops would appear if Metro-to-Metro coordination were added, which is listed as future work, and loop gain would be calculated before turning it on. Until then, the one-hop constraint in US-2.4 limits how far a hold can spread, and delay building up over a day is covered by the layover rule in section 6.

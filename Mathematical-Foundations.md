@@ -1036,7 +1036,6 @@ $$
 
 ### Our form
 
-What matters is the total effect of a parameter across its whole range, so the two ends of the range are used instead of a small step:
 **TransitSync uses a range-based sensitivity measure rather than estimating the derivative directly.** It compares the result at the low and high ends of a parameter's realistic range:
 
 

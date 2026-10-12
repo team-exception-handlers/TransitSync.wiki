@@ -1,5 +1,3 @@
-# Reading GTFS Data
-
 This page explains how the GTFS files we use are structured and how to get the information the simulator needs out of them. All examples come from the REM feed we have on hand (version 20260520).
 
 ## What GTFS is

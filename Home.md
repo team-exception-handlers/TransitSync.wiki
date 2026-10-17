@@ -17,6 +17,7 @@ Welcome to the TransitSync wiki!
 - [[Security]]
 - [[Performance]]
 - [[Deployment]]
+- [[Engine Core Developer Guide]]
 
 ## Responsibilities
 - [[User Consent and License Agreement]]

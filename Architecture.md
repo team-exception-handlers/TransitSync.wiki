@@ -41,7 +41,7 @@ flowchart TB
     subgraph Core ["Simulation & Decision Engine (Python)"]
         direction TB
         
-        subgraph DES ["Discrete-Event Engine (SimPy)"]
+        subgraph DES ["Discrete-Event Engine (heapq)"]
             SIM_QUEUE["Priority Event Queue & Clock<br/>(Deterministic Advances)"]
             TRAIN_LOGIC["Train Kinematics & Delay Propagation<br/>(Dwell Congestion, Headway Slack, Knock-On Delays)"]
             PASSENGER_LOGIC["Passenger Movement & Corridors<br/>(Pulsed Burst Arrivals, Corridor Queueing)"]
@@ -122,7 +122,7 @@ flowchart TB
         direction TB
         
         subgraph Sim ["Simulation Sub-domain"]
-            DES["SimPy Event Loop"]
+            DES["Event Loop (heapq)"]
             ENTITIES["Train & Passenger Entities"]
         end
         
@@ -218,6 +218,9 @@ classDiagram
 
     class PassengerEventRecord {
         +String passengerId
+        +String groupId
+        +String trainId
+        +String platformId
         +String eventType
         +float timestamp
     }
@@ -315,7 +318,7 @@ classDiagram
 ## Sequence Diagram (Train Arrival and Hold Evaluation)
 ```mermaid
 sequenceDiagram
-    participant EQ as SimPy EventQueue
+    participant EQ as EventQueue
     participant TR as Train
     participant PL as Transfer Corridor
     participant OB as Observation Builder
@@ -377,6 +380,10 @@ sequenceDiagram
 
 | Date | What changed | Why | Related issue or pull request |
 |---|---|---|---|
-| | | | |
+| 2026-10-17 | Event loop changed from SimPy to a custom event queue and clock built on Python's `heapq` | A fixed, documented tie order and byte-identical replays are simpler to guarantee and test with a small queue the team controls | [#8](https://github.com/Gur-Lal/TransitSync/issues/8) |
+| 2026-10-17 | Event schema frozen at version 1: seven event types, one record per transferring passenger, and boarding, alighting and onboard counts for all other riders stored on train departures. `PassengerEventRecord` gains group, train and platform IDs | Per-passenger delay is needed for transfer metrics; individual records for every rider would make full-day logs too large | [#96](https://github.com/Gur-Lal/TransitSync/issues/96) |
+| 2026-10-17 | Fixed tie order for events at the same time: arrival, alighting, passenger arrival, boarding, hold, departure, missed connection | Required for deterministic runs; follows what happens at a platform in one instant | [#96](https://github.com/Gur-Lal/TransitSync/issues/96), [#8](https://github.com/Gur-Lal/TransitSync/issues/8) |
 
 For existing diagrams, describe only what changed rather than repeating the entire architecture description.
+
+AI acknowledgement: architecture changes for US-1.1 drafted with Claude, reviewed and edited by Priyesh Patel.

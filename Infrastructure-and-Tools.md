@@ -17,10 +17,10 @@
       <td><a href="https://www.python.org/">python.org</a> (v3.12+)</td>
     </tr>
     <tr>
-      <td><strong>SimPy</strong></td>
-      <td>Process-based discrete-event simulation (DES) engine</td>
-      <td>Handles priority event queues and clock progression cleanly; allows modeling train dispatching, platform queues, and knock-on delay propagation without polling.</td>
-      <td><a href="https://simpy.readthedocs.io/">simpy.readthedocs.io</a> (v4.1.1)</td>
+      <td><strong>Python <code>heapq</code> (standard library)</strong></td>
+      <td>Event queue and simulation clock for the discrete-event engine</td>
+      <td>A small queue owned by the team gives a fixed, documented tie order and byte-identical replays, which are the core of US-1.1. SimPy was considered; its process-based model would need extra wrapping to control tie order and the event record format.</td>
+      <td><a href="https://docs.python.org/3/library/heapq.html">docs.python.org/3/library/heapq</a> (Python 3.12+)</td>
     </tr>
     <tr>
       <td><strong>NumPy & SciPy</strong></td>
@@ -99,11 +99,17 @@
       <td><a href="https://www.sqlalchemy.org/">sqlalchemy.org</a> (v2.0+)</td>
     </tr>
     <tr>
-      <td rowspan="2"><strong>Testing & Verification</strong></td>
+      <td rowspan="3"><strong>Testing & Verification</strong></td>
       <td><strong>Pytest & Hypothesis</strong></td>
       <td>Backend unit and property-based testing framework</td>
       <td>Hypothesis enables automated generation of edge-case scenarios to guarantee that safety limits (e.g., minimum headway gap, maximum hold length) are never breached.</td>
       <td><a href="https://docs.pytest.org/">pytest.org</a> / <a href="https://hypothesis.readthedocs.io/">hypothesis.readthedocs.io</a></td>
+    </tr>
+    <tr>
+      <td><strong>Ruff</strong></td>
+      <td>Python linting and formatting</td>
+      <td>One fast tool replaces flake8, isort and black, and enforces the rubric limits on complexity (15) and statements per function (50) in CI.</td>
+      <td><a href="https://docs.astral.sh/ruff/">docs.astral.sh/ruff</a> (v0.17.1)</td>
     </tr>
     <tr>
       <td><strong>Playwright</strong></td>
@@ -126,3 +132,5 @@
     </tr>
   </tbody>
 </table>
+
+AI acknowledgement: heapq and Ruff rows drafted with Claude, reviewed and edited by Priyesh Patel.

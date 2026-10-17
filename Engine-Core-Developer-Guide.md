@@ -40,13 +40,15 @@ The same scenario and seed always give byte-identical files.
 
 ## Events
 
-Seven event types: `TrainArrival`, `TrainDeparture`, `Hold`, `PassengerArrival`, `Boarding`, `Alighting`, `MissedConnection`. All times are in seconds. Fields and units are documented in the docstrings of `events.py`.
+Eight event types: `TrainArrival`, `DepartureDue`, `TrainDeparture`, `Hold`, `PassengerArrival`, `Boarding`, `Alighting`, `MissedConnection`. All times are in seconds. Fields and units are documented in the docstrings of `events.py`.
+
+- `DepartureDue` is the hold decision point: train logic schedules it at arrival + dwell, and handling it records a `Hold` and schedules the `TrainDeparture` (at the same time if there is no hold). `TimetableComponent` in `tests/conftest.py` shows the no-hold case
 
 - Transferring passengers get one event per passenger (`passenger_id`, plus `group_id` for the transfer burst on `PassengerArrival`)
 - Everyone else only appears as counts on `TrainDeparture`: `boarded_count` (B), `alighted_count` (A), `onboard_load` (L)
 - Hold delay (`hold_s`, `Hold`) is kept separate from disruption delay (`disruption_delay_s`)
 
-**Tie order.** Events at the same time are processed as: arrival, alighting, passenger arrival, boarding, hold, departure, missed connection. The scheduler rejects an event in the past, or one at the current time that comes earlier in this order than the event just processed. In practice, a component reacting to an event can only schedule things at the same time if they come later in the order, or at a later time.
+**Tie order.** Events at the same time are processed as: arrival, alighting, passenger arrival, boarding, departure due, hold, departure, missed connection. The scheduler rejects an event in the past, or one at the current time that comes earlier in this order than the event just processed. In practice, a component reacting to an event can only schedule things at the same time if they come later in the order, or at a later time.
 
 ## Where the remaining tasks plug in
 

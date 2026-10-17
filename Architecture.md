@@ -328,7 +328,7 @@ sequenceDiagram
     autonumber
 
     %% 1. Train Arrival and Passenger Generation
-    EQ->>TR: trigger(ArrivalEvent)
+    EQ->>TR: trigger(TrainArrival)
     activate TR
     TR->>PL: generateTransferBurst(alightingPassengers)
     activate PL
@@ -338,7 +338,7 @@ sequenceDiagram
     
     %% 2. Pre-Departure Evaluation
     Note over EQ,TR: Calculated dwell time elapses
-    EQ->>TR: trigger(ScheduledDepartureEvent)
+    EQ->>TR: trigger(DepartureDue)
     
     TR->>OB: requestState()
     activate OB
@@ -366,14 +366,18 @@ sequenceDiagram
     deactivate CE
     
     %% 5. Simulation State Update
+    TR->>EQ: schedule(Hold, currentTime) with requested and applied duration
     alt duration > 0
         Note left of TR: Train sets internal delayed-by-system flag
-        TR->>EQ: reschedule(DepartureEvent, currentTime + duration)
+        TR->>EQ: schedule(TrainDeparture, currentTime + duration)
     else duration == 0
-        TR->>TR: execute departure()
-        TR->>EQ: schedule(ArrivalEvent, nextStation)
+        TR->>EQ: schedule(TrainDeparture, currentTime)
     end
     deactivate TR
+
+    %% 6. Departure
+    EQ->>TR: trigger(TrainDeparture)
+    TR->>EQ: schedule(TrainArrival, nextStation)
 ```
 
 ## Architecture changes
@@ -381,8 +385,9 @@ sequenceDiagram
 | Date | What changed | Why | Related issue or pull request |
 |---|---|---|---|
 | 2026-10-17 | Event loop changed from SimPy to a custom event queue and clock built on Python's `heapq` | A fixed, documented tie order and byte-identical replays are simpler to guarantee and test with a small queue the team controls | [#8](https://github.com/Gur-Lal/TransitSync/issues/8) |
-| 2026-10-17 | Event schema frozen at version 1: seven event types, one record per transferring passenger, and boarding, alighting and onboard counts for all other riders stored on train departures. `PassengerEventRecord` gains group, train and platform IDs | Per-passenger delay is needed for transfer metrics; individual records for every rider would make full-day logs too large | [#96](https://github.com/Gur-Lal/TransitSync/issues/96) |
-| 2026-10-17 | Fixed tie order for events at the same time: arrival, alighting, passenger arrival, boarding, hold, departure, missed connection | Required for deterministic runs; follows what happens at a platform in one instant | [#96](https://github.com/Gur-Lal/TransitSync/issues/96), [#8](https://github.com/Gur-Lal/TransitSync/issues/8) |
+| 2026-10-17 | Event schema frozen at version 1: eight event types, one record per transferring passenger, and boarding, alighting and onboard counts for all other riders stored on train departures. `PassengerEventRecord` gains group, train and platform IDs | Per-passenger delay is needed for transfer metrics; individual records for every rider would make full-day logs too large | [#96](https://github.com/Gur-Lal/TransitSync/issues/96) |
+| 2026-10-17 | Fixed tie order for events at the same time: arrival, alighting, passenger arrival, boarding, departure due, hold, departure, missed connection | Required for deterministic runs; follows what happens at a platform in one instant | [#96](https://github.com/Gur-Lal/TransitSync/issues/96), [#8](https://github.com/Gur-Lal/TransitSync/issues/8) |
+| 2026-10-17 | Sequence diagram: `ScheduledDepartureEvent` is now the `DepartureDue` event; a hold schedules `TrainDeparture` later instead of rescheduling it, the decision is recorded as a `Hold` event, and a departure is always an event, even with no hold | Matches the implemented event types. The hold must be decided when the dwell ends, not at arrival, because prediction error depends on how far ahead the strategy looks (Mathematical Foundations section 7) and Metro dwell depends on who boards during the dwell (section 4) | [#96](https://github.com/Gur-Lal/TransitSync/issues/96) |
 
 For existing diagrams, describe only what changed rather than repeating the entire architecture description.
 

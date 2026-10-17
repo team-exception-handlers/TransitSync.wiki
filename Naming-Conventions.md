@@ -23,5 +23,3 @@ Reference standards:
 - camelCase and PascalCase: https://developer.mozilla.org/en-US/docs/Glossary/Camel_case
 - snake_case: https://developer.mozilla.org/en-US/docs/Glossary/Snake_case
 - kebab-case: https://developer.mozilla.org/en-US/docs/Glossary/Kebab_case
-
-AI acknowledgement: Python, test and branch conventions updated with Claude, reviewed and edited by Priyesh Patel.

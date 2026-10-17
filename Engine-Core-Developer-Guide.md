@@ -48,9 +48,11 @@ flowchart LR
 3. The scheduler hands back events one at a time, in order, until `duration_s`. Each event is written to the log, then passed to every component's `handle(event, scheduler)`, which may schedule more events
 4. At the end, `events.jsonl` and `summary.json` are written to the output folder
 
+The output folder must not already contain `events.jsonl` or `summary.json`; `run_scenario` raises `RunError` before the run starts if it does, so old and new results are never mixed. Other files in the folder are fine. If a run fails for any reason, including a failed summary write, everything it wrote is removed, partial files included.
+
 ## Events
 
-Eight event types, listed in **tie order**: when two events happen at the same time, the one higher in this table is processed first. All times are in seconds.
+Nine event types, listed in **tie order**: when two events happen at the same time, the one higher in this table is processed first. All times are in seconds.
 
 | # | Event | When it happens | Key fields |
 |---|---|---|---|
@@ -60,10 +62,12 @@ Eight event types, listed in **tie order**: when two events happen at the same t
 | 4 | `Boarding` | A transferring passenger gets on | `passenger_id`, `train_id` |
 | 5 | `DepartureDue` | The dwell has ended; **the hold is decided here** | `train_id`, `scheduled_s` |
 | 6 | `Hold` | The hold decision is recorded | `requested_s`, `applied_s`, `reason` |
-| 7 | `TrainDeparture` | The train leaves | `hold_s`, `boarded_count` (B), `alighted_count` (A), `onboard_load` (L) |
-| 8 | `MissedConnection` | A passenger's train left without them | `passenger_id`, `train_id` |
+| 7 | `HoldEnd` | A hold has ended; **the held train's departure is created here** | `train_id` |
+| 8 | `TrainDeparture` | The train leaves | `hold_s`, `boarded_count` (B), `alighted_count` (A), `onboard_load` (L) |
+| 9 | `MissedConnection` | A passenger's train left without them | `passenger_id`, `train_id` |
 
 - **Only transferring passengers get individual events.** Everyone else enters the math only as counts, recorded on `TrainDeparture`
+- **A departure is created at the moment the train leaves, never ahead of time.** With no hold, the `DepartureDue` handler creates the `TrainDeparture` at the same instant. With a hold, it records the `Hold` and schedules a `HoldEnd`; handling `HoldEnd` creates the `TrainDeparture`. This way B, A and L include anyone who boarded during the hold. The scheduler rejects a `TrainDeparture` at any other time
 - **Hold delay and disruption delay are kept apart** (`hold_s` vs `disruption_delay_s`), so the cost of holding can be measured on its own
 - **The scheduler enforces the order.** It rejects an event in the past, or one at the current time that comes earlier in the table than the event just processed. A boarding cannot be scheduled after the train has already left
 
@@ -80,10 +84,10 @@ The runner tests use a tiny McGill timetable: one REM train and two green line t
 gives `events.jsonl`, one event per line in processing order (shortened here):
 
 ```json
-{"schema_version":1,"event_type":"train_arrival","time_s":100.0,"train_id":"green-1",...}
-{"schema_version":1,"event_type":"train_arrival","time_s":120.0,"train_id":"rem-1",...}
-{"schema_version":1,"event_type":"departure_due","time_s":120.0,"train_id":"green-1",...}
-{"schema_version":1,"event_type":"train_departure","time_s":120.0,"train_id":"green-1","hold_s":0.0,...}
+{"schema_version":2,"event_type":"train_arrival","time_s":100.0,"train_id":"green-1",...}
+{"schema_version":2,"event_type":"train_arrival","time_s":120.0,"train_id":"rem-1",...}
+{"schema_version":2,"event_type":"departure_due","time_s":120.0,"train_id":"green-1",...}
+{"schema_version":2,"event_type":"train_departure","time_s":120.0,"train_id":"green-1","hold_s":0.0,...}
 ```
 
 At 120 s three events share the same time, and the tie order puts the REM arrival before the green line departure. `summary.json` holds the seed, the number of events processed and still pending, and a count per event type.
@@ -108,7 +112,7 @@ class Trains:
             scheduler.schedule(TrainDeparture(time_s=event.time_s, hold_s=0.0, ...))
 ```
 
-Every component sees every event and ignores the ones it does not need. With a strategy, the `DepartureDue` branch would build the observation, record a `Hold`, and schedule the departure at the current time plus the applied hold.
+Every component sees every event and ignores the ones it does not need. With a strategy, the `DepartureDue` branch would build the observation and record a `Hold`. If the applied hold is above 0, it schedules a `HoldEnd` at the current time plus the hold, and a `HoldEnd` branch creates the `TrainDeparture` with the counts at that moment. `TimetableComponent` in `tests/conftest.py` shows this with a fixed hold.
 
 ## Where the remaining tasks plug in
 
@@ -130,6 +134,4 @@ The runner depends only on the small interfaces in `runner.py`. Each task replac
 - **Limits:** functions at most 50 lines, files at most 500. Ruff checks complexity but not function length
 - **No randomness** outside the seeded streams, and no Supabase or network access in tests
 
-The design decisions behind the engine (heapq instead of SimPy, per-passenger events, the tie order, `DepartureDue`) are recorded in the Architecture changes table on the [Architecture](Architecture) page.
-
-AI acknowledgement: drafted with Claude, reviewed and edited by Priyesh Patel.
+The design decisions behind the engine (heapq instead of SimPy, per-passenger events, the tie order, `DepartureDue`, `HoldEnd`) are recorded in the Architecture changes table on the [Architecture](Architecture) page.

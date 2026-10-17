@@ -24,5 +24,3 @@ We will set up a CI/CD pipeline using GitHub Actions. It will automatically run 
 - `ruff format --check .`
 - `pytest`, including the determinism test
 - Workflow file: planned in [#11](https://github.com/Gur-Lal/TransitSync/issues/11)
-
-AI acknowledgement: testing strategy and pipeline steps updated with Claude, reviewed and edited by Priyesh Patel.

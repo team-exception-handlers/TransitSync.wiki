@@ -369,9 +369,14 @@ sequenceDiagram
     TR->>EQ: schedule(Hold, currentTime) with requested and applied duration
     alt duration > 0
         Note left of TR: Train sets internal delayed-by-system flag
-        TR->>EQ: schedule(TrainDeparture, currentTime + duration)
+        TR->>EQ: schedule(HoldEnd, currentTime + duration)
+        deactivate TR
+        Note over EQ,TR: Passengers can keep boarding during the hold
+        EQ->>TR: trigger(HoldEnd)
+        activate TR
+        TR->>EQ: schedule(TrainDeparture, currentTime) with final B, A, L
     else duration == 0
-        TR->>EQ: schedule(TrainDeparture, currentTime)
+        TR->>EQ: schedule(TrainDeparture, currentTime) with final B, A, L
     end
     deactivate TR
 
@@ -388,7 +393,6 @@ sequenceDiagram
 | 2026-10-17 | Event schema frozen at version 1: eight event types, one record per transferring passenger, and boarding, alighting and onboard counts for all other riders stored on train departures. `PassengerEventRecord` gains group, train and platform IDs | Per-passenger delay is needed for transfer metrics; individual records for every rider would make full-day logs too large | [#96](https://github.com/Gur-Lal/TransitSync/issues/96) |
 | 2026-10-17 | Fixed tie order for events at the same time: arrival, alighting, passenger arrival, boarding, departure due, hold, departure, missed connection | Required for deterministic runs; follows what happens at a platform in one instant | [#96](https://github.com/Gur-Lal/TransitSync/issues/96), [#8](https://github.com/Gur-Lal/TransitSync/issues/8) |
 | 2026-10-17 | Sequence diagram: `ScheduledDepartureEvent` is now the `DepartureDue` event; a hold schedules `TrainDeparture` later instead of rescheduling it, the decision is recorded as a `Hold` event, and a departure is always an event, even with no hold | Matches the implemented event types. The hold must be decided when the dwell ends, not at arrival, because prediction error depends on how far ahead the strategy looks (Mathematical Foundations section 7) and Metro dwell depends on who boards during the dwell (section 4) | [#96](https://github.com/Gur-Lal/TransitSync/issues/96) |
+| 2026-10-17 | Event schema version 2: new `HoldEnd` event, processed after `Hold` and before `TrainDeparture` in the tie order. A held train schedules `HoldEnd` at the end of the hold, and the `TrainDeparture` is only created when `HoldEnd` is handled. The scheduler now rejects a `TrainDeparture` that is not at the current time | A departure created at the hold decision would carry boarding (B), alighting (A) and onboard load (L) counts taken before the hold, so anyone boarding during the hold would be missing from the cost of holding. Creating the record when the train actually leaves keeps the counts final | [#102](https://github.com/team-exception-handlers/TransitSync/pull/102) (review), [#96](https://github.com/Gur-Lal/TransitSync/issues/96) |
 
 For existing diagrams, describe only what changed rather than repeating the entire architecture description.
-
-AI acknowledgement: architecture changes for US-1.1 drafted with Claude, reviewed and edited by Priyesh Patel.

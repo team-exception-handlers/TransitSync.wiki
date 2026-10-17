@@ -132,5 +132,3 @@
     </tr>
   </tbody>
 </table>
-
-AI acknowledgement: heapq and Ruff rows drafted with Claude, reviewed and edited by Priyesh Patel.

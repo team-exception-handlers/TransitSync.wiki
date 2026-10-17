@@ -1,5 +1,3 @@
-# Engine Core Developer Guide
-
 The engine core for [US-1.1 Deterministic event engine](https://github.com/Gur-Lal/TransitSync/issues/3) is in place: the event schema, the event queue and clock, and a runner that writes a reproducible event log. This page covers how it works, how to run it, and where each remaining task plugs in.
 
 > **In one sentence:** components schedule events on a shared clock, the engine processes them in a fixed order, and the same scenario and seed always produce byte-identical output.
@@ -130,6 +128,4 @@ The runner depends only on the small interfaces in `runner.py`. Each task replac
 - **Limits:** functions at most 50 lines, files at most 500. Ruff checks complexity but not function length
 - **No randomness** outside the seeded streams, and no Supabase or network access in tests
 
-The design decisions behind the engine (heapq instead of SimPy, per-passenger events, the tie order, `DepartureDue`) are recorded in the Architecture changes table on the [Architecture](Architecture) page.
-
-AI acknowledgement: drafted with Claude, reviewed and edited by Priyesh Patel.
+The design decisions behind the engine (heapq instead of SimPy, per-passenger events, the tie order, `DepartureDue`) are recorded in the Architecture changes table on the [Architecture](Architecture) page/

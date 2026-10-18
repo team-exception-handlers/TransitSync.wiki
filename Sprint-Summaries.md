@@ -14,7 +14,7 @@ Sprint 1 set up the project foundations: the GitHub repository, project board, w
 
 ### Velocity and contractor estimate
 
-**Did we accomplish what we planned?** Yes. All 22 planned tasks were completed by the October 6 deadline.
+**Did we accomplish what we planned?** Yes. All planned tasks were completed by the October 6 deadline.
 
 **What slipped?** Nothing slipped from the Sprint 1 plan.
 

@@ -32,7 +32,7 @@ Set up the project and produce the initial documentation package: proposal, wiki
 
 | Task | Owner(s) | Wiki page |
 |---|---|---|
-| Write project summary | Oussama | [Home](Home) |
+| Write project summary | Oussama | — |
 | Write risks | Amanda | [Risks](Risks) |
 | Write economic section | Amanda | [Economic Impact](Economic-Impact) |
 | Write budget section | Priyesh | [Budget](Budget) |

@@ -1,4 +1,3 @@
-Iteration and release notes for each sprint, following the SOEN 490 course format. Add a new section for each sprint as it closes.
 
 - [Sprint 1](#sprint-1)
 

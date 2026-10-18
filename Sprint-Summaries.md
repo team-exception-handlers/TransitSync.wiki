@@ -14,11 +14,11 @@ Sprint 1 set up the project foundations: the GitHub repository, project board, w
 
 ### Velocity and contractor estimate
 
-**Did we accomplish what we planned?** Yes. All planned tasks were completed by the October 6 deadline.
+**Did we accomplish what we planned?** Yes. All planned tasks were completed by the October 6 deadline. They are tracked as 22 closed issues (#108 to #129) on the [Iteration 1 milestone](https://github.com/team-exception-handlers/TransitSync/milestone/1): 8 setup issues and 14 documentation issues.
 
 **What slipped?** Nothing slipped from the Sprint 1 plan.
 
-**Was anything done early?** The GitHub issues were created for Sprint 2 as well as Sprint 1, so the next sprint's backlog was ready before it started.
+**Was anything done early?** The GitHub issues were created for Sprint 2 as well as Sprint 1 (#115), so the next sprint's backlog was ready before it started.
 
 **Contractor estimate:** about 72.5 hours at a junior contractor rate of $50/h CAD, for a total of **$3,625**. Hours are estimated per task because time was not tracked this sprint.
 
@@ -53,18 +53,18 @@ Full board: [Sprint 1 retrospective](https://www.reetro.app/board/6ad0d8404566b2
 
 ### Breakdown by individual
 
-No GitHub release was created for Sprint 1. Its automatically generated release notes would contain two commits: the initial commit (@Gur-Lal) and the README (@MusmusIRQ). The rest of Sprint 1 was documentation, written on this wiki.
+No GitHub release was created for Sprint 1. Its automatically generated release notes would contain two commits: the initial commit (@Gur-Lal) and the README (@MusmusIRQ). The rest of Sprint 1 was documentation, written on this wiki and tracked as issues on the [Iteration 1 milestone](https://github.com/team-exception-handlers/TransitSync/milestone/1).
 
-| Member | Contribution |
-|---|---|
-| Gur | Created the GitHub repository and project (initial commit); co-wrote the project proposal and license. |
-| Priyesh | Co-wrote the project proposal and license; wrote the [Budget](Budget) and [Security](Security) pages; created the Sprint 1 and 2 GitHub issues with Ria. |
-| Samuel | Emailed the stakeholder contact; created the [Architecture](Architecture) page with the overall architecture and class diagrams; wrote [Infrastructure and Tools](Infrastructure-and-Tools); helped get the stakeholder agreement filled. |
-| Mustafa | Wrote the README (commit e826472); created the GitHub wiki. |
-| Oussama | Wrote the project summary and the [Diversity Statement](Diversity-Statement). |
-| Amanda | Wrote the [Risks](Risks) and [Economic Impact](Economic-Impact) pages. |
-| Derek | Wrote [User Consent and License Agreement](User-Consent-and-License-Agreement) and [Legal and Ethical Issues](Legal-and-Ethical-Issues). |
-| Ria | Wrote the [Personas](Personas) and [Performance](Performance) pages; created the Sprint 1 and 2 GitHub issues with Priyesh. |
-| Lucas | Wrote [Naming Conventions](Naming-Conventions). |
-| Darcy | Wrote [Testing Plan and Continuous Integration](Testing-Plan-and-Continuous-Integration). |
-| Everyone | Chose the stakeholder and met with them. |
+| Member | Contribution | Issues |
+|---|---|---|
+| Gur | Created the GitHub repository and project (initial commit); co-wrote the project proposal and license. | #108, #109 |
+| Priyesh | Co-wrote the project proposal and license; wrote the [Budget](Budget) and [Security](Security) pages; created the Sprint 1 and 2 GitHub issues with Ria. | #108, #115, #121, #128 |
+| Samuel | Emailed the stakeholder contact; created the [Architecture](Architecture) page with the overall architecture and class diagrams; wrote [Infrastructure and Tools](Infrastructure-and-Tools); led getting the stakeholder agreement filled. | #110, #124, #125 |
+| Mustafa | Wrote the README (commit e826472); created the GitHub wiki. | #111, #112 |
+| Oussama | Wrote the project summary and the [Diversity Statement](Diversity-Statement). | #116, #123 |
+| Amanda | Wrote the [Risks](Risks) and [Economic Impact](Economic-Impact) pages. | #117, #120 |
+| Derek | Wrote [User Consent and License Agreement](User-Consent-and-License-Agreement) and [Legal and Ethical Issues](Legal-and-Ethical-Issues). | #118, #119 |
+| Ria | Wrote the [Personas](Personas) and [Performance](Performance) pages; created the Sprint 1 and 2 GitHub issues with Priyesh. | #115, #122, #129 |
+| Lucas | Wrote [Naming Conventions](Naming-Conventions). | #126 |
+| Darcy | Wrote [Testing Plan and Continuous Integration](Testing-Plan-and-Continuous-Integration). | #127 |
+| Everyone | Chose the stakeholder and met with them; got the stakeholder agreement filled. | #113, #114 |

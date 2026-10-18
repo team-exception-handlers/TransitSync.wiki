@@ -9,7 +9,8 @@ This page records what the team completed in each sprint. Add a new section for 
 ## Sprint 1
 
 **Due:** October 6, 2026  
-**Status:** Complete (22 of 22 tasks done)
+**Status:** Complete (22 of 22 tasks done)  
+**Retrospective:** [Sprint 1 retrospective board](https://www.reetro.app/board/6ad0d8404566b2826f90636c/6ad0da294566b2826f906648)
 
 ### Goal
 

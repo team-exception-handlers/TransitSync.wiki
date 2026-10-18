@@ -3,6 +3,7 @@ Welcome to the TransitSync wiki!
 
 ## Project work
 - [[Meeting Minutes]]
+- [[Sprint Summaries]]
 - [[Risks]]
 - [[Personas]]
 - [[Economic Impact]]

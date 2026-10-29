@@ -1,6 +1,6 @@
 ## Testing Strategy
 
-Tests cover the complete core logic of the project. Python code is tested with `pytest`, with `Hypothesis` for property tests. TypeScript code is tested with `Jest`. Mocking isolates components from Supabase and the network.
+Tests cover the complete core logic of the project. Python code is tested with `pytest`, with `Hypothesis` for property tests. Python code is tested by `Ruff`. TypeScript code is tested with `Jest`. Mocking isolates components from Supabase and the network.
 
 | Test type | What it checks | Example |
 |---|---|---|
@@ -17,10 +17,12 @@ All pull requests to the main branch will by policy be required to be reviewed a
 
 ## Continuous integration
 
-We will set up a CI/CD pipeline using GitHub Actions. It will automatically run our tests and lint our code on each push and opened PR. Any failing test or failing the lint check will prevent merging.
+We have set up [https://github.com/team-exception-handlers/TransitSync/blob/main/.github/workflows/ci.yml](a CI pipeline) using GitHub Actions. It automatically runs our tests and lints our code on each push and opened PR. Failing tests or failing the lint check is automatically flagged.
 
 ### Pipeline steps
+- Create virtual environment and install dependencies
+- `pytest -v --cov --cov-report=xml` (run tests with coverage, including the determinism test)
 - `ruff check .` (lint, complexity and statement limits)
-- `ruff format --check .`
-- `pytest`, including the determinism test
-- Workflow file: planned in [#11](https://github.com/Gur-Lal/TransitSync/issues/11)
+- `ruff format --check .` (formatting)
+- SonarQube Scan
+- Workflow file: [https://github.com/team-exception-handlers/TransitSync/blob/main/.github/workflows/ci.yml](.github/workflows/ci.yml) which was planned in [#11](https://github.com/Gur-Lal/TransitSync/issues/11)

@@ -17,7 +17,7 @@ All pull requests to the main branch are required to be reviewed and approved by
 
 ## Continuous integration
 
-We have set up [https://github.com/team-exception-handlers/TransitSync/blob/main/.github/workflows/ci.yml](a CI pipeline) using GitHub Actions. It automatically runs our tests and lints our code on each push and opened PR. Failing tests or failing the lint check is automatically flagged.
+We have set up [a CI pipeline](https://github.com/team-exception-handlers/TransitSync/blob/main/.github/workflows/ci.yml) using GitHub Actions. It automatically runs our tests and lints our code on each push and opened PR. Failing tests or failing the lint check is automatically flagged.
 
 ### Pipeline steps
 - Create virtual environment and install dependencies
@@ -25,4 +25,4 @@ We have set up [https://github.com/team-exception-handlers/TransitSync/blob/main
 - `ruff check .` (lint, complexity and statement limits)
 - `ruff format --check .` (formatting)
 - SonarQube Scan
-- Workflow file: [https://github.com/team-exception-handlers/TransitSync/blob/main/.github/workflows/ci.yml](.github/workflows/ci.yml) which was planned in [#11](https://github.com/Gur-Lal/TransitSync/issues/11)
+- Workflow file: [.github/workflows/ci.yml](https://github.com/team-exception-handlers/TransitSync/blob/main/.github/workflows/ci.yml) which was planned in [#11](https://github.com/Gur-Lal/TransitSync/issues/11)

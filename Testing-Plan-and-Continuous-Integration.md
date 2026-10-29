@@ -13,7 +13,7 @@ Tests cover the complete core logic of the project. Python code is tested with `
 
 ## PR Review Stategy
 
-All pull requests to the main branch will by policy be required to be reviewed and approved by one of team members (one who was not also an author on said PR).
+All pull requests to the main branch are required to be reviewed and approved by one of our team members (one who was not also an author on said PR).
 
 ## Continuous integration
 

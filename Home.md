@@ -12,6 +12,7 @@ Welcome to the TransitSync wiki!
 
 ## Design and development
 - [[Architecture]]
+- [[Design Patterns]]
 - [[Infrastructure and Tools]]
 - [[Naming Conventions]]
 - [[Testing Plan and Continuous Integration]]

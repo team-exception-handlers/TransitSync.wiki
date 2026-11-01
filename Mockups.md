@@ -9,7 +9,7 @@
 
 ### How we made them
 
-1. **Figma first.** We sketched the Release 1 screens in Figma: [TransitSync Release 1 Mockups (Figma)](https://www.figma.com/design/i2AOhKNRs54M8Xh6ObPHzf/TransitSync-Release-1-Mockups?m=auto&t=aXBfl3UauvB5qROr-1).
+1. **Figma first.** We sketched the Release 1 screens in Figma: [TransitSync Release 1 Mockups (Figma)](https://www.figma.com/design/AESv3erIYN3jdNMMVVelEB/TransitSync-Release-1-Mockups?node-id=0-1&p=f&t=V3jQsV7cS88sNXnN-0).
 2. **Then Claude.** We used the Figma mockups as the starting point for interactive mockups made with Claude: [TransitSync Release 1 Mockups (Claude)](https://claude.ai/artifact/6W8EuBLCbW1yRANbKy4QCk). These can be clicked through: the connection selector, play/pause, rewind and the speed buttons all work, and the station view animates.
 
 The Claude file has the three Release 1 screens, a preview of the final release on the same layout, and a feature coverage board that maps every epic to its screen and release.
@@ -24,6 +24,8 @@ All three screens share the same layout so every front-end task builds toward on
 - A schematic map showing where the REM crosses each metro line.
 - Playback controls are disabled until a connection is chosen.
 
+<img width="1029" height="645" alt="Screenshot 2026-11-01 at 3 23 00 PM" src="https://github.com/user-attachments/assets/d18ed591-f9a9-4111-85c9-c016b610a163" />
+
 #### 2. Station view, playing
 
 - A station schematic for the selected connection: REM platform, escalators, transfer corridor, paid-area passage (60 passengers/min), stairs and metro platform.
@@ -32,12 +34,17 @@ All three screens share the same layout so every front-end task builds toward on
 - A side panel with the simulation clock, passenger counts, the next trains, and a read-only decision log of holds (HOLD, NO HOLD, CLAMPED) with the gain and cost behind each one.
 - A playback bar with rewind 30 s, play/pause, a timeline marked with REM arrivals, metro departures and holds, and speeds of 0.5×, 1×, 2× and 10×.
 
+<img width="895" height="644" alt="Screenshot 2026-11-01 at 3 22 09 PM" src="https://github.com/user-attachments/assets/b43d9c18-7749-41f3-9675-50e5d3dcc470" />
+
+
 #### 3. Paused at a busy station, clamped hold
 
 - The McGill connection paused during a busy pulse (486 passengers). The map draws a fixed sample of 120 passengers, while the counts in the side panel stay exact.
 - A selected passenger (#4211) is highlighted, with their trip, current state and whether they make the metro (here they miss by about 20 s even with the hold).
 - The decision log expands a clamped hold: the break-even asked for 60 s, but the operating rules allow at most 45 s.
 - A "Back to" button returns to where playback was before rewinding.
+
+<img width="891" height="645" alt="Screenshot 2026-11-01 at 3 22 38 PM" src="https://github.com/user-attachments/assets/6da02b5d-3d60-4ae8-8545-8d9e59ee4494" />
 
 ### User stories covered
 

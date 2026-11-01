@@ -9,7 +9,7 @@
 
 ### How we made them
 
-1. **Figma first.** We sketched the Release 1 screens in Figma: [TransitSync Release 1 Mockups (Figma)](https://www.figma.com/design/AESv3erIYN3jdNMMVVelEB/TransitSync-Release-1-Mockups?node-id=0-1&p=f&t=V3jQsV7cS88sNXnN-0).
+1. **Figma first.** We sketched the Release 1 screens in Figma: [TransitSync Release 1 Mockups (Figma)](https://www.figma.com/design/AESv3erIYN3jdNMMVVelEB/TransitSync-Release-1-Mockups?m=auto&t=BAZPN4VWQ5UvJFKm-1).
 2. **Then Claude.** We used the Figma mockups as the starting point for interactive mockups made with Claude: [TransitSync Release 1 Mockups (Claude)](https://claude.ai/artifact/SUAk5zA9NLygsEwxAbMYRX#page-dcb81aee8d83). These can be clicked through: the connection selector, play/pause, rewind and the speed buttons all work, and the station view animates.
 
 The Claude file has the three Release 1 screens and a feature coverage board that maps every epic to its screen and release.

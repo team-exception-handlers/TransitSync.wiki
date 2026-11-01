@@ -1,5 +1,3 @@
-# Design Patterns
-
 This page lists every named design pattern used in TransitSync code, where it is used and why it was chosen. A design pattern is a well-known, reusable way of structuring code to solve a common problem. Each entry is added in the same pull request as the code that uses the pattern, and the pattern is also named in that code's docstring.
 
 ## Decision engine

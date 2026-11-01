@@ -34,7 +34,7 @@ All three screens share the same layout so every front-end task builds toward on
 - A side panel with the simulation clock, passenger counts, the next trains, and a read-only decision log of holds (HOLD, NO HOLD, CLAMPED) with the gain and cost behind each one.
 - A playback bar with rewind 30 s, play/pause, a timeline marked with REM arrivals, metro departures and holds, and speeds of 0.5×, 1×, 2× and 10×.
 
-<img width="895" height="644" alt="Screenshot 2026-11-01 at 3 22 09 PM" src="https://github.com/user-attachments/assets/b43d9c18-7749-41f3-9675-50e5d3dcc470" />
+<img width="890" height="642" alt="Screenshot 2026-11-01 at 3 35 50 PM" src="https://github.com/user-attachments/assets/6224607b-0295-48df-afc4-3994e7965f6e" />
 
 
 #### 3. Paused at a busy station, clamped hold
@@ -44,7 +44,7 @@ All three screens share the same layout so every front-end task builds toward on
 - The decision log expands a clamped hold: the break-even asked for 60 s, but the operating rules allow at most 45 s.
 - A "Back to" button returns to where playback was before rewinding.
 
-<img width="891" height="645" alt="Screenshot 2026-11-01 at 3 22 38 PM" src="https://github.com/user-attachments/assets/6da02b5d-3d60-4ae8-8545-8d9e59ee4494" />
+<img width="799" height="643" alt="Screenshot 2026-11-01 at 3 32 25 PM" src="https://github.com/user-attachments/assets/7bdd0028-d96e-4836-a855-6e009109be21" />
 
 ### User stories covered
 

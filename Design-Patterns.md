@@ -30,3 +30,23 @@ This page lists every named design pattern used in TransitSync code, where it is
 - **How it is applied:** the strategy compares the decision time with the current stop's scheduled departure in the immutable observation. It returns one `HoldAction` for the remaining seconds when early, or an empty tuple otherwise. Passenger loads and incoming transfers do not affect the decision
 - **Why this pattern:** the existing `DecisionController` interface keeps the timetable rule separate from train movement and operating constraints. Both schedule-based holding and no-control use the same decision pipeline
 - **Added in:** [#162](https://github.com/team-exception-handlers/TransitSync/pull/162)
+
+## Station playback
+
+### Observer: shared playback clock (`startPlaybackClock`)
+
+- **Where:** [`web/src/lib/playback-clock.ts`](https://github.com/team-exception-handlers/TransitSync/blob/51d9ea40360d2a5b37d68d0d453dc9266bd2be98/web/src/lib/playback-clock.ts), function `startPlaybackClock`
+- **Problem:** playback controls and station views must share a responsive clock without concurrent timers ([#83](https://github.com/team-exception-handlers/TransitSync/issues/83), [#87](https://github.com/team-exception-handlers/TransitSync/issues/87))
+- **How it is applied:** one Zustand subscription observes playback state and requests at most one animation frame. Mounted views share that subscription through leases; only the last cleanup stops the clock. The store owns playback position, playing state and speed transitions, while views subscribe to the values they display
+- **Why this pattern:** per-button or per-view timers can diverge and duplicate during React StrictMode remounts. One frame driver follows browser rendering while keeping timing calculations and transitions in the authoritative store
+- **Introduced by:** [#166](https://github.com/team-exception-handlers/TransitSync/pull/166) (under review)
+
+### Adapter: mapped connection fixtures (`buildMockRun`)
+
+- **Where:** [`web/src/data/connection-runs.ts`](https://github.com/team-exception-handlers/TransitSync/blob/51d9ea40360d2a5b37d68d0d453dc9266bd2be98/web/src/data/connection-runs.ts), function `buildMockRun`, composing the existing `buildStationViewData` adapter
+- **Problem:** the selector needs three documented connection identities while the frontend foundation supplies a playback fixture only for McGill ([#76](https://github.com/team-exception-handlers/TransitSync/issues/76))
+- **How it is applied:** reuse the synthetic geometry and passenger pulse, remap station, platform, corridor and connection references to the saved backend mapping, then validate each resulting run. The UI labels these datasets as mock playback
+- **Why this pattern:** copying JSON fixtures would duplicate geometry and make references harder to keep consistent. Adapting the established fixture preserves its tested playback contract and actual platform metadata without introducing a second data model. Real station geometry and a simulator-output adapter remain separate integration work
+- **Introduced by:** [#166](https://github.com/team-exception-handlers/TransitSync/pull/166) (under review)
+
+AI contribution for the station-playback documentation: 50% or more AI-generated

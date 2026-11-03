@@ -22,3 +22,11 @@ This page lists every named design pattern used in TransitSync code, where it is
 - **How it is applied:** `NoControlStrategy` is a real strategy whose `evaluate` always returns an empty tuple. The simulator always has a strategy to ask, and it is the default when a scenario names none
 - **Why this pattern:** using `None` for "no strategy" would need an `if strategy is None` check at every decision point and a second code path that the baseline alone would use. A baseline running different code from the strategies it is compared to could make them look better or worse for reasons unrelated to holding
 - **Added in:** [#148](https://github.com/team-exception-handlers/TransitSync/pull/148)
+
+### Strategy: schedule-based holding (`ScheduleBasedHoldingStrategy`)
+
+- **Where:** [`simulator/control/strategies/schedule_based_holding.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/simulator/control/strategies/schedule_based_holding.py), class `ScheduleBasedHoldingStrategy`
+- **Problem:** early trains need to wait until their scheduled departure, while on-time and late trains need no extra hold ([#47](https://github.com/team-exception-handlers/TransitSync/issues/47))
+- **How it is applied:** the strategy compares the decision time with the current stop's scheduled departure in the immutable observation. It returns one `HoldAction` for the remaining seconds when early, or an empty tuple otherwise. Passenger loads and incoming transfers do not affect the decision
+- **Why this pattern:** the existing `DecisionController` interface keeps the timetable rule separate from train movement and operating constraints. Both schedule-based holding and no-control use the same decision pipeline
+- **Added in:** [#162](https://github.com/team-exception-handlers/TransitSync/pull/162)

@@ -104,7 +104,7 @@ We have also setup continuous integration checks specifically for our frontend s
 - Run frontend tests
 - Check TypeScript
 - Build frontend
-- Workflow file: [.github/workflows/ci.yml](https://github.com/team-exception-handlers/TransitSync/blob/main/.github/workflows/ci.yml)
+- Workflow file: [.github/workflows/web.yml](https://github.com/team-exception-handlers/TransitSync/blob/main/.github/workflows/web.yml)
 
 #### Code:
 

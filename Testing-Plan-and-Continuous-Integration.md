@@ -26,3 +26,58 @@ We have set up [a CI pipeline](https://github.com/team-exception-handlers/Transi
 - `ruff format --check .` (formatting)
 - SonarQube Scan
 - Workflow file: [.github/workflows/ci.yml](https://github.com/team-exception-handlers/TransitSync/blob/main/.github/workflows/ci.yml) which was planned in [#11](https://github.com/Gur-Lal/TransitSync/issues/11)
+
+### Frontend ci
+
+#### Code:
+
+```yaml
+name: Frontend CI
+
+on:
+  push:
+    paths:
+      - "web/**"
+      - ".github/workflows/web.yml"
+
+  pull_request:
+    paths:
+      - "web/**"
+      - ".github/workflows/web.yml"
+
+jobs:
+  frontend:
+    name: Lint, Test, Typecheck, Build
+
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run frontend tests
+        run: npm test
+
+      - name: Check TypeScript
+        run: npm run typecheck
+
+      - name: Build frontend
+        run: npm run build
+```

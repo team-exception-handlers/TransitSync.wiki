@@ -19,13 +19,78 @@ All pull requests to the main branch are required to be reviewed and approved by
 
 We have set up [a CI pipeline](https://github.com/team-exception-handlers/TransitSync/blob/main/.github/workflows/ci.yml) using GitHub Actions. It automatically runs our tests and lints our code on each push and opened PR. Failing tests or failing the lint check is automatically flagged.
 
-### Pipeline steps
+### Main ci
+
+#### Pipeline steps
 - Create virtual environment and install dependencies
 - `pytest -v --cov --cov-report=xml` (run tests with coverage, including the determinism test)
 - `ruff check .` (lint, complexity and statement limits)
 - `ruff format --check .` (formatting)
 - SonarQube Scan
 - Workflow file: [.github/workflows/ci.yml](https://github.com/team-exception-handlers/TransitSync/blob/main/.github/workflows/ci.yml) which was planned in [#11](https://github.com/Gur-Lal/TransitSync/issues/11)
+
+#### Code:
+
+```yaml
+name: Continuous Integration
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Create virtual environment and install dependencies
+        run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          python -m pip install --only-binary :all: -r requirements-dev.txt
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Run tests with coverage
+        run: pytest -v --cov --cov-report=xml
+
+      - name: Lint (ruff check)
+        run: ruff check .
+
+      - name: Check formatting (ruff format)
+        run: ruff format --check .
+
+      - name: Cache SonarQube packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@d209202bc7d53ff1cc128f7f907dac145c9d6ae9
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.python.coverage.reportPaths=coverage.xml
+            -Dsonar.organization=team-exception-handlers
+            -Dsonar.projectKey=team-exception-handlers_TransitSync
+```
 
 ### Frontend ci
 

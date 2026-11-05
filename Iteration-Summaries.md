@@ -143,3 +143,9 @@ No GitHub release was created for Sprint 2. The table below covers the pull requ
 | Derek | Implemented terminal turnaround, line suspension and spacing perturbations (committed October 20, merged October 24 with PR #137). | #16, #27, #28 |
 | Gur | Implemented delay injection and the preset disruption scenarios, and merged the disruption work (October 23 to 24, after the Sprint 2 deadline). | #26, #29, PR #137 |
 | Samuel | Wrote the Sprint 1 wiki pages ([Sprint Summaries](Sprint-Summaries): overall summary, contractor estimate, breakdown by individual and retrospective) and sent the stakeholder a progress update. | #140, #141, #142, #143, #144 |
+
+<p align="center">
+<img width="640" height="480" alt="Iteration-2-burndown" src="https://github.com/user-attachments/assets/2053a33c-a504-443c-82b0-570f7718099e" />
+</p>
+
+

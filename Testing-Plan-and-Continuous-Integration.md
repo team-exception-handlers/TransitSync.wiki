@@ -17,9 +17,9 @@ All pull requests to the main branch are required to be reviewed and approved by
 
 ## Continuous integration
 
-We have set up [a CI pipeline](https://github.com/team-exception-handlers/TransitSync/blob/main/.github/workflows/ci.yml) using GitHub Actions. It automatically runs our tests and lints our code on each push and opened PR. Failing tests or failing the lint check is automatically flagged.
-
 ### Main ci
+
+We have set up [a CI pipeline](https://github.com/team-exception-handlers/TransitSync/blob/main/.github/workflows/ci.yml) using GitHub Actions for our python code. It automatically runs our tests and lints our python code on each push and opened PR. Failing tests or failing the lint check is automatically flagged.
 
 #### Pipeline steps
 - Create virtual environment and install dependencies
@@ -93,6 +93,18 @@ jobs:
 ```
 
 ### Frontend ci
+
+We have also setup continuous integration checks specifically for our frontend system. It runs typescript tests, lints, type checking and builds the frontend.
+
+#### Pipeline steps
+- Checkout repository
+- Set up Node.js
+- Install dependencies
+- Run ESLint
+- Run frontend tests
+- Check TypeScript
+- Build frontend
+- Workflow file: [.github/workflows/ci.yml](https://github.com/team-exception-handlers/TransitSync/blob/main/.github/workflows/ci.yml)
 
 #### Code:
 

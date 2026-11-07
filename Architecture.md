@@ -56,11 +56,14 @@ flowchart TB
         end
 
         subgraph DecisionSystem ["Decision & Safety Subsystem"]
-            OBS_BUILDER["Observation Builder<br/>(Immutable Snapshot with Horizon Error)"]
+            OBS_BUILDER["Observation Builder<br/>(Immutable True Snapshot)"]
+            PRED_ERROR["Prediction Error Model<br/>(Horizon-Scaled Error, κ per Value)"]
             CONTROLLER["Multi-Strategy Controller<br/>(Break-Even Calculation, Rolling-Horizon, Adaptive Mode)"]
             SAFETY["Constraint Enforcer & Operating Rules<br/>(Max Hold Cap, Safe Headway Gap, One-Hop Rule)"]
             
-            OBS_BUILDER --> CONTROLLER
+            OBS_BUILDER --> PRED_ERROR
+            PRED_ERROR -->|Estimated Snapshot| CONTROLLER
+            OBS_BUILDER -.->|True Snapshot for Rule Checks| SAFETY
             CONTROLLER -->|Requested Hold| SAFETY
         end
 
@@ -70,6 +73,7 @@ flowchart TB
 
         DIST --> PASSENGER_LOGIC
         DIST --> TRAIN_LOGIC
+        CRN -->|prediction_errors Stream| PRED_ERROR
         TRAIN_LOGIC -->|Departure Event Check| OBS_BUILDER
         SAFETY -->|Validated / Clamped Action| SIM_QUEUE
         PASSENGER_LOGIC --> METRIC_CALC
@@ -265,7 +269,18 @@ classDiagram
         +float simulatedTime
         +List~TrainState~ trains
         +List~PlatformState~ platforms
-        +applyHorizonError()
+    }
+
+    class PredictionErrorModel {
+        +PredictionErrorSettings settings
+        +apply(truth: ObservationSnapshot) ObservationSnapshot
+    }
+
+    class PredictionErrorSettings {
+        +float arrivalKappa
+        +float transferKappa
+        +float loadKappa
+        +perfectInformation() bool
     }
 
     %% Analytics & Audit
@@ -308,6 +323,8 @@ classDiagram
     DecisionController <|.. RollingHorizonController
 
     DecisionController ..> ObservationSnapshot : reads
+    PredictionErrorModel "1" *-- "1" PredictionErrorSettings : scaled by
+    PredictionErrorModel ..> ObservationSnapshot : returns estimated copy
     DecisionController --> ConstraintEnforcer : submits action to
     ConstraintEnforcer "1" *-- "*" OperatingRule : enforces
 
@@ -322,6 +339,7 @@ sequenceDiagram
     participant TR as Train
     participant PL as Transfer Corridor
     participant OB as Observation Builder
+    participant PE as Prediction Error Model
     participant DC as Decision Controller
     participant CE as Constraint Enforcer
 
@@ -342,9 +360,13 @@ sequenceDiagram
     
     TR->>OB: requestState()
     activate OB
-    Note right of OB: Captures immutable state and<br/>applies prediction error<br/>scaled by time horizon
-    OB-->>DC: pass ObservationSnapshot
+    Note right of OB: Captures the immutable<br/>true state
+    OB->>PE: true ObservationSnapshot
     deactivate OB
+    activate PE
+    Note right of PE: estimate = true + κ·e<br/>e ~ Normal(0, σ(τ)²) from its own seeded stream<br/>κ = 0 is perfect information (upper bound)
+    PE-->>DC: estimated ObservationSnapshot
+    deactivate PE
     
     %% 3. Strategy Execution (Break-Even Logic)
     activate DC
@@ -354,7 +376,7 @@ sequenceDiagram
     
     %% 4. Constraint and Safety Rule Enforcement
     activate CE
-    Note right of CE: Evaluates against Operating Rules:<br/>1. Max Hold Cap<br/>2. Minimum Safe Headway Gap<br/>3. One-Hop Anti-Cascading Rule
+    Note right of CE: Checks the true snapshot (not the estimate)<br/>against Operating Rules:<br/>1. Max Hold Cap<br/>2. Minimum Safe Headway Gap<br/>3. One-Hop Anti-Cascading Rule
     
     alt Action breaks rules but is clampable
         CE-->>TR: return Clamped HoldAction (reduced duration)
@@ -394,5 +416,6 @@ sequenceDiagram
 | 2026-10-17 | Fixed tie order for events at the same time: arrival, alighting, passenger arrival, boarding, departure due, hold, departure, missed connection | Required for deterministic runs; follows what happens at a platform in one instant | [#96](https://github.com/Gur-Lal/TransitSync/issues/96), [#8](https://github.com/Gur-Lal/TransitSync/issues/8) |
 | 2026-10-17 | Sequence diagram: `ScheduledDepartureEvent` is now the `DepartureDue` event; a hold schedules `TrainDeparture` later instead of rescheduling it, the decision is recorded as a `Hold` event, and a departure is always an event, even with no hold | Matches the implemented event types. The hold must be decided when the dwell ends, not at arrival, because prediction error depends on how far ahead the strategy looks (Mathematical Foundations section 7) and Metro dwell depends on who boards during the dwell (section 4) | [#96](https://github.com/Gur-Lal/TransitSync/issues/96) |
 | 2026-10-17 | Event schema version 2: new `HoldEnd` event, processed after `Hold` and before `TrainDeparture` in the tie order. A held train schedules `HoldEnd` at the end of the hold, and the `TrainDeparture` is only created when `HoldEnd` is handled. The scheduler now rejects a `TrainDeparture` that is not at the current time | A departure created at the hold decision would carry boarding (B), alighting (A) and onboard load (L) counts taken before the hold, so anyone boarding during the hold would be missing from the cost of holding. Creating the record when the train actually leaves keeps the counts final | [#102](https://github.com/team-exception-handlers/TransitSync/pull/102) (review), [#96](https://github.com/Gur-Lal/TransitSync/issues/96) |
+| 2026-11-07 | Prediction error moved out of the Observation Builder into a separate Prediction Error Model between the builder and the strategy (high-level, class and sequence diagrams). The strategy receives an estimated copy of the snapshot, the Constraint Enforcer checks holds against the true one, and `ObservationSnapshot.applyHorizonError()` is removed because the snapshot is immutable. Prediction errors draw from their own `prediction_errors` stream | Safety rules belong to the simulator, so holds must be checked against what is actually happening, not against the strategy's estimates. A separate step also keeps all randomness out of the builder and lets the error model be tested on its own (Mathematical Foundations section 7) | [#39](https://github.com/team-exception-handlers/TransitSync/issues/39), [#187](https://github.com/team-exception-handlers/TransitSync/pull/187) |
 
 For existing diagrams, describe only what changed rather than repeating the entire architecture description.

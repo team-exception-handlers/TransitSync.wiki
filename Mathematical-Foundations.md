@@ -1089,7 +1089,7 @@ A headway is the time between consecutive train departures on the same line and 
 For each valid gap, calculate:
 
 $$
-deviation = abs(actual_headway - target_headway) / target_headway
+deviation = abs(actualheadway - targetheadway) / targetheadway
 $$
 
 Service irregularity is the mean of the most recent `control.irregularity_window_size` valid deviations, with a default of five. The target is the configured platform value in `control.target_headways_s` when supplied. Otherwise, it is the timetable gap between the same two departed trains. A timetable gap of zero or less is skipped.

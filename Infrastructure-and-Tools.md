@@ -62,10 +62,10 @@
     </tr>
     <tr>
       <td rowspan="4"><strong>Visualization & Reporting</strong></td>
-      <td><strong>PixiJS</strong></td>
-      <td>Hardware-accelerated 2D WebGL rendering engine</td>
-      <td>Renders and animates thousands of individual passenger sprites and train positions smoothly across station transfer corridors without browser DOM slowdowns.</td>
-      <td><a href="https://pixijs.com/">pixijs.com</a> (v8+)</td>
+      <td><strong>Canvas 2D</strong></td>
+      <td>Browser-native station map rendering</td>
+      <td>The current station view draws platforms, corridors, trains and up to 60 sampled passenger markers per selected connection from deterministic playback snapshots. ResizeObserver and aspect-preserving fit transforms adapt the map to its container; device-pixel-ratio scaling keeps it sharp. This replaces the original PixiJS/WebGL proposal without adding a rendering dependency.</td>
+      <td>Browser CanvasRenderingContext2D API (no package dependency)</td>
     </tr>
     <tr>
       <td><strong>D3.js</strong></td>

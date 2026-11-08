@@ -16,12 +16,12 @@ flowchart TB
         direction TB
         UI["UI & Scenario Controls<br/>(Parameter Sliders, Delays, Presets)"]
         ZUSTAND["Global State & Playback Store<br/>(Zustand: Synchronized Dual Clock)"]
-        PIXI["Station Transfer Canvas<br/>(PixiJS WebGL: Passenger & Train Sprites)"]
+        CANVAS["Station Transfer Canvas<br/>(Canvas 2D: Passenger Markers & Trains)"]
         D3["Results & Visual Analytics<br/>(D3.js: Paired Dual-Series, Histograms, Spreads)"]
         EXPORTER["Client Exporters<br/>(PapaParse CSV & html2canvas Images)"]
         
         UI -->|User Actions & Scrubbing| ZUSTAND
-        ZUSTAND -->|Frame Clock & Interpolation| PIXI
+        ZUSTAND -->|Frame Clock & Interpolation| CANVAS
         ZUSTAND -->|State Sync & Filters| D3
         D3 -.->|Chart Render Node| EXPORTER
     end
@@ -106,7 +106,7 @@ flowchart TB
         direction LR
         VIEWS["React Views & Playback Controls"]
         STORE["Zustand Global Store"]
-        RENDER["PixiJS / D3.js Renderers"]
+        RENDER["Canvas 2D / D3.js Renderers"]
         
         VIEWS ~~~ STORE ~~~ RENDER
     end
@@ -408,6 +408,8 @@ sequenceDiagram
 ```
 
 ## Architecture changes
+
+The station view currently uses the browser's Canvas 2D API, rather than the originally proposed PixiJS/WebGL renderer. `StationCanvas` draws platforms, corridors, trains and sampled passenger markers from deterministic playback snapshots. `fitLayout` preserves the map's aspect ratio; a `ResizeObserver` tracks the available view size, and device-pixel-ratio scaling keeps the canvas sharp. Passenger markers are capped at 60 per selected connection, with the true count displayed alongside the sample. PixiJS is not a current frontend dependency; a future renderer change would require a separate decision.
 
 | Date | What changed | Why | Related issue or pull request |
 |---|---|---|---|

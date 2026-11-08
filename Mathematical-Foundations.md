@@ -15,6 +15,7 @@
 9. [Common random numbers](#9-common-random-numbers)
 10. [Confidence intervals and replication count](#10-confidence-intervals-and-replication-count)
 11. [Sensitivity Analysis](#11-Sensitivity-analysis)
+12. [Service irregularity](#12-Service-irregularity)
 ---
  
 ## Notation and terms
@@ -1079,3 +1080,18 @@ One limit is that changing one parameter at a time cannot detect cases where a p
 ### Where it is used
 
 Sensitivity analysis is used in the **results and analysis layer**. It is run early, before the full sweep, because its result decides which parameters the sweep needs to include.
+
+---
+
+## 12. Service irregularity
+A headway is the time between consecutive train departures on the same line and directional platform. The detector updates when a departure completes, including any delay from holding or clearance.
+
+For each valid gap, calculate:
+
+$$
+deviation = abs(actual_headway - target_headway) / target_headway
+$$
+
+Service irregularity is the mean of the most recent `control.irregularity_window_size` valid deviations, with a default of five. The target is the configured platform value in `control.target_headways_s` when supplied. Otherwise, it is the timetable gap between the same two departed trains. A timetable gap of zero or less is skipped.
+
+The score has no units. It is unavailable until the first valid gap and can exceed 1.0. A score of 0.25 means the observed gaps differ from their targets by 25% on average. Compare runs using the same target reference and window size.

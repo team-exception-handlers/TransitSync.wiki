@@ -86,7 +86,7 @@ The layout is the same as Release 1. Scenario setup and Sources are now active i
 - A help button on each parameter explains what it means (open here for maximum hold).
 - The maximum hold control is the same one the decision engine uses (US-2.4).
 
-<!-- drag R2-Setup.png here -->
+<img width="814" height="642" alt="Screenshot 2026-11-10 at 2 00 27 PM" src="https://github.com/user-attachments/assets/aff79304-6ac7-43d8-a0ee-5d8d892d7ad9" />
 
 #### 2. Sources and confidence
 
@@ -95,7 +95,8 @@ The layout is the same as Release 1. Scenario setup and Sources are now active i
 - The table can be filtered by label, and each row opens to show how the value was found, where it appears in the app, and a link to the source.
 - An input with no recorded source (passage capacity here) is shown in orange as "No source recorded yet", so missing sources are easy to spot.
 
-<!-- drag R2-Sources.png here -->
+<img width="925" height="641" alt="Screenshot 2026-11-10 at 2 01 38 PM" src="https://github.com/user-attachments/assets/822dcbef-91d5-4a48-90bb-1abae4323ac6" />
+
 
 #### 3. Station view, running with changed conditions
 
@@ -104,7 +105,7 @@ The layout is the same as Release 1. Scenario setup and Sources are now active i
 - Labels also appear where values are shown elsewhere: on the paid-area passage capacity on the map and on the maximum hold in the decision log.
 - The playback bar shows which preset was used and how many values were changed (AM peak · 2 changed).
 
-<!-- drag R2-Station.png here -->
+<img width="673" height="643" alt="Screenshot 2026-11-10 at 2 03 22 PM" src="https://github.com/user-attachments/assets/de1b3227-031a-46e4-9b4e-ecacaad70b5a" />
 
 ### User stories covered
 

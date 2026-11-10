@@ -62,7 +62,7 @@ All three screens share the same layout so every front-end task builds toward on
 ## Release 2 mockups
 
 **Release 2:** Iteration 8, due February 5, 2027. Features: Changing Simulation Parameters, and Sources and Confidence Levels.
-**Issue:** [#ISSUE](https://github.com/team-exception-handlers/TransitSync/issues/ISSUE) (Task X.X.X - Create UI mockups for scenario setup and sources)
+**Issue:** [#216](https://github.com/team-exception-handlers/TransitSync/issues/216) (Task 5.1.10 - Create UI mockups for scenario setup and sources)
 
 ### How we made them
 

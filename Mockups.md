@@ -1,5 +1,5 @@
 - [Release 1 mockups](#release-1-mockups)
-
+- [Release 2 mockups](#release-2-mockups)
 ---
 
 ## Release 1 mockups
@@ -56,3 +56,64 @@ All three screens share the same layout so every front-end task builds toward on
 | Speed control (0.5×, 1×, 2×, 10×) | US-3.4 |
 | Decision log (read-only in Release 1) | US-2.1, US-2.2, US-2.4, US-2.5 |
 | Passenger dots, train load, left-behind passengers | US-1.3, US-1.4 |
+
+---
+
+## Release 2 mockups
+
+**Release 2:** Iteration 8, due February 5, 2027. Features: Changing Simulation Parameters, and Sources and Confidence Levels.
+**Issue:** [#ISSUE](https://github.com/team-exception-handlers/TransitSync/issues/ISSUE) (Task X.X.X - Create UI mockups for scenario setup and sources)
+
+### How we made them
+
+1. **Built on Release 1.** We started from copies of the Release 1 mockups, so each release has its own link and the Release 1 screens stay as they were.
+2. **Claude.** We added the Release 2 screens to the interactive mockups made with Claude: [TransitSync Release 2 Mockups (Claude)](https://claude.ai/artifact/Rrx1fbhFC1WgC5nFxmzSAJ). The scenario setup and sources screens can be clicked through: the sliders move, the time-of-day presets fill in values, the help buttons open, and the sources table can be filtered by label and expanded row by row.
+3. **Figma.** We added the same screens to Figma: [TransitSync Release 2 Mockups (Figma)](https://www.figma.com/design/CAsiI2QKF3ZQY2eG7mjWOa). In present mode, the sidebar, "Run with these conditions", the source links and "Edit" take you between screens.
+
+Both files keep the Release 1 screens, add a Release 2 row of three screens, and update the feature coverage board so it shows which epics land in Release 2.
+
+### Release 2 screens
+
+The layout is the same as Release 1. Scenario setup and Sources are now active in the sidebar; Compare, Results, Sensitivity, Saved scenarios and Overview and help are still tagged LATER.
+
+#### 1. Scenario setup: parameters, presets and validation
+
+- Sliders for transfer volume, metro frequency (headway), onboard passenger load, walking time from the REM to the metro, and maximum hold. Each slider stops at its allowed minimum and maximum, which are shown under it.
+- Every value shows its label (Measured, Published, Estimated or Assumed) and its source, with a link to the Sources screen.
+- Time-of-day presets (Early, AM peak, Midday, PM peak, Evening) fill in every value at once. The selected preset and its hours are shown under the buttons.
+- Values changed from the preset are marked "changed" and can be reset one at a time. If you pick a different preset after changing values, the screen asks first before replacing them.
+- A side panel compares this run with the preset and runs checks before running. Here, a walking time of 0:50 is allowed but flagged because it is below the fastest walk the team measured (1:05).
+- A help button on each parameter explains what it means (open here for maximum hold).
+- The maximum hold control is the same one the decision engine uses (US-2.4).
+
+<!-- drag R2-Setup.png here -->
+
+#### 2. Sources and confidence
+
+- A short definition of each label: Measured (counted or timed by the team), Published (STM or REM data such as GTFS), Estimated (worked out from related data), Assumed (a modelling choice waiting on stakeholder confirmation).
+- A table of every simulation input with the value used in this run, its label, its source and when it was last updated. Values changed in setup are marked "edited".
+- The table can be filtered by label, and each row opens to show how the value was found, where it appears in the app, and a link to the source.
+- An input with no recorded source (passage capacity here) is shown in orange as "No source recorded yet", so missing sources are easy to spot.
+
+<!-- drag R2-Sources.png here -->
+
+#### 3. Station view, running with changed conditions
+
+- The Release 1 station view, now with a "Run conditions" panel listing every value used in this run with its label. Values changed from the preset are marked, and the walking-time warning carries over from setup.
+- "Edit" goes back to scenario setup, and "Where these values come from" opens the Sources screen.
+- Labels also appear where values are shown elsewhere: on the paid-area passage capacity on the map and on the maximum hold in the decision log.
+- The playback bar shows which preset was used and how many values were changed (AM peak · 2 changed).
+
+<!-- drag R2-Station.png here -->
+
+### User stories covered
+
+| Screen element | User stories |
+|---|---|
+| Parameter sliders with limits and warnings | US-5.1 |
+| Maximum hold control (shared with the decision engine) | US-5.1, US-2.4 |
+| Time-of-day presets and the comparison with the preset | US-5.2 |
+| Measured / Published / Estimated / Assumed labels on every value | US-7.1 |
+| Sources table, source details, missing-source state | US-7.2 |
+
+Results shown as ranges (US-7.3) are not in Release 2. They need the low and high runs from sensitivity analysis (Epic 9), so they stay in the final release.

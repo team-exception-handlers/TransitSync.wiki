@@ -1,7 +1,7 @@
 
 - [Sprint 1](#sprint-1)
 - [Sprint 2](#sprint-2)
-
+- [Sprint 3](#sprint-3)
 ---
 
 ## Sprint 1
@@ -162,5 +162,88 @@ No GitHub release was created for Sprint 2. The table below covers the pull requ
 <p align="center">
 <img width="640" height="480" alt="Iteration-2-burndown" src="https://github.com/user-attachments/assets/2053a33c-a504-443c-82b0-570f7718099e" />
 </p>
+---
 
+## Sprint 3
+
+**Due:** November 3, 2026
+
+### Overall summary
+
+Sprint 3 built most of the decision engine (Epic 2) and the first version of the web app. On the engine side, the team added the controller interface and observation builder, a strategy registry with no-control, schedule-based holding and headway regulation strategies, the break-even calculation with expected arrivals, hold length search and a decision audit, and an operating rules layer that clamps or refuses holds, enforces the one-hop constraint and checks the run for rule violations afterwards. Pulsed transfer arrivals were also finished. On the front end, we set up the React app shell with mock playback data, connection selection, play, pause and rewind controls, and playback speed, and added front-end and lint checks to CI. We also cleared the SonarQube issues left over from Iteration 2 and added a 500-line PR limit and SonarQube rules to our Claude coding instructions.
+
+### Velocity and contractor estimate
+
+**Did we accomplish what we planned?** Mostly. The [Iteration 3 milestone](https://github.com/team-exception-handlers/TransitSync/milestone/3) planned 15 task issues (38 estimated hours). 12 of them (31 h, 82%) were merged by the November 3 deadline across 17 pull requests (#139, #145 to #149, #154, #155, #162 to #170). Three of the four user stories on the milestone are now closed: US-1.3 (#5), US-2.2 (#32) and US-2.3 (#33), 26 of 34 story points. US-2.4 (#34) still has one task open.
+
+**What slipped?**
+- The station map, passenger markers and movement animation (#69 to #71, 7 h) were committed on November 4 and merged on November 8 (PRs #171 to #173).
+- Most of the work still landed at the end: 11 of the 17 PRs were merged on November 2 and 3, the last one at 9:40 pm on deadline day.
+- US-2.4 (#34) stays open with 4 of its 5 tasks done.
+
+**Was anything done early?** Several Release 1 tasks were finished in this sprint: connection selection, play, pause and rewind controls, and playback speed (#75, #76, #80 to #87, PR #166), the web app shell (#152, PR #164) and strategy selection in the scenario config (#45, PR #148). The decision engine tasks for expected arrivals, break-even, hold length search and decision audit (#41 to #44) were also done in this sprint, though they are tracked outside the milestone.
+
+**Contractor estimate:** about 93.5 hours at a junior contractor rate of $50/h CAD, for a total of **$4,675**. Engine and UI hours come from the estimates on each closed task issue. The other rows are estimated per task because time was not tracked this sprint.
+
+| Area | Est. hours | Cost |
+|---|---:|---:|
+| Decision engine and simulation tasks (controller, strategies, break-even, hold search, audit, operating rules, pulsed transfers) | 45 | $2,250 |
+| Web app tasks (app shell, mock data, connection selection, playback and speed controls) | 19.5 | $975 |
+| SonarQube cleanup from Iteration 2 (PR #139) | 6 | $300 |
+| Tooling and CI (Claude coding rules and SonarQube skill, front-end and lint checks in CI) | 4 | $200 |
+| Code review (17 PRs, more than 50 review comments) | 9 | $450 |
+| Documentation (Sprint 2 wiki pages, Release 1 mockups, `AI_USAGE.md`, PR docs) | 10 | $500 |
+| **Total** | **93.5** | **$4,675** |
+
+### Retrospective
+
+Full board: [Iteration 3 retrospective](https://www.reetro.app/board/6ad0d8404566b2826f90636c/6af3dc9d5b356f952294aca4)
+
+**What went well?**
+- Reviewers ran the code and tried edge cases, which caught real bugs: a McGill to McGill trip slipping through with a trailing space (#135), trains piling onto one platform during a suspension (#137), and a delay preset that never fired because it targeted the wrong train ID (#137).
+- Review comments were fixed quickly, usually with a regression test added for the case.
+- Small, focused PRs like the controller interface, strategy registry and observation builder (#147 to #149) were easy to review.
+- `AI_USAGE.md` was kept up to date, and reviewers pointed it out when a row was missing (#149).
+- Last sprint's SonarQube issues were cleared (#139), and those lessons went into the Claude coding rules (#146).
+
+**What went wrong?**
+- Work still bunched up at the end: 11 of 17 PRs merged in the last two days.
+- Some PRs went well over the 500-line limit (#166), and #134 tried to do too much at once and was closed.
+- The same NumPy integer validation bug came up in review on three PRs (#136, #154, #167).
+- Hard-coded IDs didn't match the real data (the McGill delay preset in #137 and #138).
+- #149 was built on #148 before it merged, so its diff was hard to review.
+- Personal working notes were committed to the repo (#166), and some PR descriptions were already out of date.
+- The UI foundation (#164) was merged without tests.
+
+**What improvements will we make?**
+- Open PRs earlier in the sprint and keep them under 500 lines.
+- Use one shared helper for number validation instead of fixing the same bug in each PR.
+- Write front-end tests together with the UI code.
+- Share code reviews across more people. Most line-by-line reviews this sprint were done by one person.
+- Say in the PR description when a PR depends on another one that isn't merged yet.
+
+### Refactoring Summary
+| Refactoring Type | Commit | Reason |
+|---|---|---|
+| Move Method / Remove Dead Code | [Commit](https://github.com/team-exception-handlers/TransitSync/commit/01e26f6f9d82ed4aefcbf6c2a11cba2eee328842) | Review found that the operating rules were never called, and that the `duration` and `hold_s` fallbacks could never happen because `HoldAction` only has `duration_s`. The rules moved into an `OperatingRulesEnforcer` that implements the existing `ConstraintEnforcer` protocol, so the decision pipeline uses them, and the dead fallbacks were removed. |
+| Replace Magic Literal with Constant | [Commit](https://github.com/team-exception-handlers/TransitSync/commit/313147651624e0a12977523ce64c9a621d685e80) | `"rem"` was hard-coded in three places, so a spelling change in the config would break every station complex with an unclear error. It is now one `REM_LINE_ID` constant, and the error names the expected ID and the IDs that were found. |
+| Introduce Guard Clause | [Commit](https://github.com/team-exception-handlers/TransitSync/commit/387a42fa6c89e06209cf840e9d291834faffa6ee) | The observation snapshot only blocked some mutable types, so a `deque` could slip in and let a strategy change the simulator's state. The snapshot now checks that its three collections are tuples. |
+
+### Breakdown by individual
+
+No GitHub release was created for Sprint 3. The table below covers the pull requests merged for the [Iteration 3 milestone](https://github.com/team-exception-handlers/TransitSync/milestone/3), including work that merged shortly after the deadline.
+
+| Member | Contribution | Issues and PRs |
+|---|---|---|
+| Priyesh | Built the controller interface, the observation builder, strategy registration and selection, and the no-control strategy, and connected the decision pipeline to train departures. Cleared the Iteration 2 SonarQube issues and added the SonarQube, PR size and design pattern rules to the Claude instructions. Did most of the code reviews. | #37, #38, #45, #46, #49, PR #139, PR #146, PR #147, PR #148, PR #149 |
+| Darcy | Implemented expected arrivals with walking CDFs, the break-even function, hold length search and decision audit recording. | #41, #42, #43, #44, PR #154, PR #155 |
+| Amanda | Implemented schedule-based holding and headway regulation. | #47, #48, PR #162, PR #167 |
+| Ria | Added configurable operating rules, the rule checking layer, the one-hop constraint, clamping, refusal and logging, and the post-run rule violation and conservation checks. | #56, #57, #53, #58, #59, PR #163, PR #165, PR #168, PR #169, PR #170 |
+| Lucas | Set up the React front end and app shell with mock playback data and seeking, and added front-end and lint checks to CI. | #151, #152, PR #164 |
+| Derek | Implemented connection selection, the three REM–Metro connections, play, pause and rewind controls, and playback speed. | #75, #76, #80 to #87, PR #166 |
+| Oussama | Implemented train-triggered pulsed transfer arrivals with corridor arrival events. | #18, PR #145 |
+| Chris | Built the station map, sampled passenger markers and movement animation (committed November 4, merged November 8). | #69, #70, #71, PR #171, PR #172, PR #173 |
+| Mustafa | Fixed NumPy counts in the dwell model from review and reviewed the controller interface. Started the crowding penalty (merged November 6). | PR #136, PR #147, #23 |
+| Gur | Fixed platform occupancy during suspensions and the disruption preset targeting from review. Started the FastAPI backend skeleton (merged November 6). | PR #137, #153 |
+| Samuel | Wrote the Sprint 2 wiki pages (summary, velocity, contractor estimate, retrospective, breakdown by individual) and added the Release 1 mockups to the wiki. | #156, #157, #158, #159, #160, #161 |
 

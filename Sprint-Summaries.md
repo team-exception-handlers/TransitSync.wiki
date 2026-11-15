@@ -248,4 +248,4 @@ No GitHub release was created for Sprint 3. The table below covers the pull requ
 | Gur | Fixed platform occupancy during suspensions and the disruption preset targeting from review. Started the FastAPI backend skeleton (merged November 6). | PR #137, #153 |
 | Samuel | Wrote the Sprint 2 wiki pages (summary, velocity, contractor estimate, retrospective, breakdown by individual) and added the Release 1 mockups to the wiki. | #156, #157, #158, #159, #160, #161 |
 
-<img width="640" height="480" alt="Iteration-3-burndown" src="https://github.com/user-attachments/assets/7ad19ed1-9f6d-4b7b-9b8e-f7239bc5f6fd" />
+<img width="640" height="480" alt="Iteration-3-burndown" src="https://github.com/user-attachments/assets/e9fc73ce-914a-41b4-9260-27bd340b2d15" />

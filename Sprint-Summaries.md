@@ -159,6 +159,7 @@ No GitHub release was created for Sprint 2. The table below covers the pull requ
 | Derek | Implemented terminal turnaround, line suspension and spacing perturbations (committed October 20, merged October 24 with PR #137). | #16, #27, #28 |
 | Gur | Implemented delay injection and the preset disruption scenarios, and merged the disruption work (October 23 to 24, after the Sprint 2 deadline). | #26, #29, PR #137 |
 | Samuel | Wrote the Sprint 1 wiki pages ([Sprint Summaries](Sprint-Summaries): overall summary, contractor estimate, breakdown by individual and retrospective) and sent the stakeholder a progress update. | #140, #141, #142, #143, #144 |
+| Chris | Created refusal indicator, implemented operating rules display, and operating rules and constraint enforcement | #35, #54, #55, PR #175 |
 
 <p align="center">
 <img width="640" height="480" alt="Iteration-2-burndown" src="https://github.com/user-attachments/assets/2053a33c-a504-443c-82b0-570f7718099e" />
@@ -243,7 +244,7 @@ No GitHub release was created for Sprint 3. The table below covers the pull requ
 | Lucas | Set up the React front end and app shell with mock playback data and seeking, and added front-end and lint checks to CI. | #151, #152, PR #164 |
 | Derek | Implemented connection selection, the three REM–Metro connections, play, pause and rewind controls, and playback speed. | #75, #76, #80 to #87, PR #166 |
 | Oussama | Implemented train-triggered pulsed transfer arrivals with corridor arrival events. | #18, PR #145 |
-| Chris | Built the station map, sampled passenger markers and movement animation (committed November 4, merged November 8). | #69, #70, #71 #72 #77, PR #171, PR #172, PR #173, PR #174, PR #175 |
+| Chris | Built the station map, sampled passenger markers and movement animation (committed November 4, merged November 8). | #69, #70, #71 #72 #77, PR #171, PR #172, PR #173, PR #174 |
 | Mustafa | Fixed NumPy counts in the dwell model from review and reviewed the controller interface. Started the crowding penalty (merged November 6). | PR #136, PR #147, #23 |
 | Gur | Fixed platform occupancy during suspensions and the disruption preset targeting from review. Started the FastAPI backend skeleton (merged November 6). | PR #137, #153 |
 | Samuel | Wrote the Sprint 2 wiki pages (summary, velocity, contractor estimate, retrospective, breakdown by individual) and added the Release 1 mockups to the wiki. | #156, #157, #158, #159, #160, #161 |

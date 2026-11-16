@@ -244,7 +244,7 @@ No GitHub release was created for Sprint 3. The table below covers the pull requ
 | Lucas | Set up the React front end and app shell with mock playback data and seeking, and added front-end and lint checks to CI. | #151, #152, PR #164 |
 | Derek | Implemented connection selection, the three REM–Metro connections, play, pause and rewind controls, and playback speed. | #75, #76, #80 to #87, PR #166 |
 | Oussama | Implemented train-triggered pulsed transfer arrivals with corridor arrival events. | #18, PR #145 |
-| Chris | Built the station map, sampled passenger markers and movement animation (committed November 4, merged November 8). | #69, #70, #71 #72 #77, PR #171, PR #172, PR #173, PR #174 |
+| Chris | Built the station map, sampled passenger markers and movement animation (committed November 4, merged November 8). | #69, #70, #71 #72 #77, #65, #66, PR #171, PR #172, PR #173, PR #174 |
 | Mustafa | Fixed NumPy counts in the dwell model from review and reviewed the controller interface. Started the crowding penalty (merged November 6). | PR #136, PR #147, #23 |
 | Gur | Fixed platform occupancy during suspensions and the disruption preset targeting from review. Started the FastAPI backend skeleton (merged November 6). | PR #137, #153 |
 | Samuel | Wrote the Sprint 2 wiki pages (summary, velocity, contractor estimate, retrospective, breakdown by individual) and added the Release 1 mockups to the wiki. | #156, #157, #158, #159, #160, #161 |

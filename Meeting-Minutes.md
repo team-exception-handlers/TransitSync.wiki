@@ -134,6 +134,7 @@ No meeting because of midterms. Instead:
 - Main request: make the tool more flexible so it can model other stations and connections.
 - Feedback for the model: narrow corridors and turns slow transfers; test a range of walking speeds; calibrate the hold limits and train spacing; make the station diagram closer to the real layout.
 - Best way to reach him: phone or email.
+- All 12 feedback points, with the GitHub issue for each (#366 to #377), are on [[Stakeholder and User Feedback]].
 
 ### Action items
 - [ ] Decide how to support other stations. Samuel suggested a small map drawer in place of next sprint's field data collection; Priyesh suggested importing maps from a standard format. For Iteration 5 the team keeps the existing issues (Priyesh, Nov 16).

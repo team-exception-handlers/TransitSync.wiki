@@ -14,6 +14,7 @@ Welcome to the TransitSync wiki!
 - [[Architecture]]
 - [[Design Patterns]]
 - [[Infrastructure and Tools]]
+- [[Library Comparisons]]
 - [[Naming Conventions]]
 - [[Testing Plan and Continuous Integration]]
 - [[Security]]

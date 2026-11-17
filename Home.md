@@ -28,6 +28,6 @@ Welcome to the TransitSync wiki!
 - [[Mockups]]
 
 ## Responsibilities
-- [[User Consent and License Agreement]]
+- [[User Consent and License Agreements]]
 - [[Legal and Ethical Issues]]
 - [[Diversity Statement]]

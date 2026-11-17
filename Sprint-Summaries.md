@@ -70,7 +70,7 @@ No GitHub release was created for Sprint 1. Its automatically generated release 
 | Darcy | Wrote [Testing Plan and Continuous Integration](Testing-Plan-and-Continuous-Integration). | #127 |
 | Everyone | Chose the stakeholder and met with them; got the stakeholder agreement filled. | #113, #114 |
 
-No burndown chart is included for Sprint 1: its tasks were tracked in a shared spreadsheet during the sprint and only logged as GitHub issues afterwards (October 18), so the issue dates don't reflect when the work was done. No user stories were complete. 
+`No burndown chart is included for Sprint 1: its tasks were tracked in a shared spreadsheet during the sprint and only logged as GitHub issues afterwards (October 18), so the issue dates don't reflect when the work was done. No user stories were complete. `
 ---
 
 ## Sprint 2

@@ -1,6 +1,90 @@
 # Architecture
 
-## High-level architecture
+## As-built architecture (Release 1)
+
+What is in the code at Release 1. The [target architecture](#target-architecture-planned) further down is the full design; parts of it are not built yet.
+
+```mermaid
+flowchart LR
+    subgraph Web ["Web app (React + TypeScript)"]
+        direction TB
+        PICKER["Connection picker<br/>+ run settings"]
+        STORE["Playback store<br/>(Zustand)"]
+        VIEW["Station view<br/>(Canvas 2D)"]
+        PICKER --> STORE --> VIEW
+    end
+
+    subgraph API ["API (FastAPI + Pydantic)"]
+        direction TB
+        ROUTES["Endpoints<br/>/connections<br/>/station-layout<br/>/simulation/run"]
+        VALIDATE["Validate settings"]
+        FORMAT["Event log →<br/>station-view format"]
+        ROUTES --> VALIDATE
+    end
+
+    subgraph Sim ["Simulator (Python + NumPy)"]
+        direction TB
+        ENGINE["Event engine<br/>(heapq queue + clock)"]
+        ENTITIES["Trains, passengers,<br/>transfers"]
+        DECISION["Decision engine<br/>(6 strategies)"]
+        RULES["Operating rules: max hold,<br/>min gap, one-hop"]
+        ENGINE --> ENTITIES --> DECISION --> RULES
+    end
+
+    subgraph Data ["Data"]
+        direction TB
+        GTFS["STM + REM<br/>GTFS feeds"]
+        SUPA[("Supabase<br/>(PostgreSQL)")]
+        REF["Reference<br/>network JSON"]
+        GTFS --> SUPA -->|extraction scripts| REF
+    end
+
+    PICKER -->|HTTP / JSON| ROUTES
+    VALIDATE -->|run settings| ENGINE
+    Sim -->|event log| FORMAT
+    FORMAT --> VIEW
+    REF --> Sim
+```
+
+Strategies only propose holds. The simulator checks every hold against the operating rules, so no strategy can bypass them.
+
+## As-built domain model (Release 1)
+
+```mermaid
+flowchart LR
+    subgraph Network ["Transit network and passengers"]
+        STATION["Station<br/>3 REM–Metro interchanges"]
+        PLATFORM["Platform<br/>line, direction, queue"]
+        CORRIDOR["TransferCorridor<br/>links 2 platforms, walking times"]
+        PASSENGER["Passenger<br/>origin, destination"]
+        TRAIN["Train<br/>capacity, load, delay"]
+        STATION -->|has many| PLATFORM
+        STATION -->|has| CORRIDOR
+        PASSENGER -->|waits at| PLATFORM
+        PASSENGER -->|uses| CORRIDOR
+        TRAIN -->|carries| PASSENGER
+    end
+
+    subgraph Decision ["Decision engine"]
+        SNAP["ObservationSnapshot<br/>immutable true state"]
+        ERR["PredictionErrorModel<br/>adds κ-scaled error"]
+        CTRL["DecisionController<br/>«interface»"]
+        STRATS["Strategies<br/>No control · Schedule · Headway<br/>Connection protection<br/>Rolling horizon · Adaptive"]
+        ENF["ConstraintEnforcer<br/>clamps or refuses holds"]
+        AUDIT["DecisionAuditLog<br/>requested vs applied hold"]
+        SNAP -->|copy| ERR
+        ERR -->|estimate| CTRL
+        STRATS -.->|implement| CTRL
+        CTRL -->|requests hold| ENF
+        ENF -->|logs| AUDIT
+    end
+```
+
+Strategy pattern: all 6 strategies share one interface. Holds are checked against the true state, not the estimate.
+
+## Target architecture (planned)
+
+The full design. Not built yet: the D3.js charts and the PapaParse / html2canvas exporters, SciPy fitting, Pandas metrics, the SQLAlchemy / PostgreSQL persistence tier for scenarios and run manifests, and the `/scenarios`, `/runs`, `/sweep` and `/export` endpoints. Today the GTFS feeds are stored in Supabase (PostgreSQL) and only the offline extraction scripts read them. These parts are marked *(planned)* in the diagrams.
 
 ```mermaid
 flowchart TB
@@ -17,8 +101,8 @@ flowchart TB
         UI["UI & Scenario Controls<br/>(Parameter Sliders, Delays, Presets)"]
         ZUSTAND["Global State & Playback Store<br/>(Zustand: Synchronized Dual Clock)"]
         CANVAS["Station Transfer Canvas<br/>(Canvas 2D: Passenger Markers & Trains)"]
-        D3["Results & Visual Analytics<br/>(D3.js: Paired Dual-Series, Histograms, Spreads)"]
-        EXPORTER["Client Exporters<br/>(PapaParse CSV & html2canvas Images)"]
+        D3["Results & Visual Analytics<br/>(D3.js: Paired Dual-Series, Histograms, Spreads)<br/><i>(planned)</i>"]
+        EXPORTER["Client Exporters<br/>(PapaParse CSV & html2canvas Images)<br/><i>(planned)</i>"]
         
         UI -->|User Actions & Scrubbing| ZUSTAND
         ZUSTAND -->|Frame Clock & Interpolation| CANVAS
@@ -29,7 +113,7 @@ flowchart TB
     %% Backend Gateway
     subgraph Gateway ["Application & API Tier (FastAPI)"]
         direction TB
-        ROUTER["REST API Endpoints<br/>(/scenarios, /runs, /sweep, /export)"]
+        ROUTER["REST API Endpoints<br/>(planned: /scenarios, /runs, /sweep, /export)"]
         PYDANTIC["Validation & Clamping Layer<br/>(Pydantic: Schema & Range Checks)"]
         ORCHESTRATOR["Scenario & Paired Run Orchestrator<br/>(Seed Pairing, Dispatching Holding vs. No-Holding)"]
         
@@ -49,7 +133,7 @@ flowchart TB
             SIM_QUEUE --> PASSENGER_LOGIC
         end
 
-        subgraph MathStats ["Stochastic & Statistical Models (NumPy / SciPy)"]
+        subgraph MathStats ["Stochastic & Statistical Models (NumPy; SciPy planned)"]
             CRN["CRN Stream Manager<br/>(Isolated Random Substreams)"]
             DIST["Distributions & Fitting<br/>(Lognormal Walking Times, Gamma Delays)"]
             CRN --> DIST
@@ -67,7 +151,7 @@ flowchart TB
             CONTROLLER -->|Requested Hold| SAFETY
         end
 
-        subgraph Analytics ["Metrics & Aggregation (Pandas)"]
+        subgraph Analytics ["Metrics & Aggregation (Pandas, planned)"]
             METRIC_CALC["Metric Processor<br/>(Helped vs. Harmed, Bucketed Delays, 95th Percentiles)"]
         end
 
@@ -81,7 +165,7 @@ flowchart TB
     end
 
     %% Persistence Tier
-    subgraph DB ["Persistence Tier (PostgreSQL)"]
+    subgraph DB ["Persistence Tier (PostgreSQL, planned)"]
         ORM["SQLAlchemy ORM Layer"]
         POSTGRES[("PostgreSQL Database<br/>- Saved Scenarios & Presets<br/>- Run Manifests & Seeds<br/>- Decision Audit Logs<br/>- Precomputed Sweeps")]
         ORM --- POSTGRES
@@ -97,7 +181,7 @@ flowchart TB
     METRIC_CALC -->|Aggregated Results & Decision Logs| ROUTER
     ROUTER -->|Payloads: Frame Events, Metrics, Audit Data| ZUSTAND
 ```
-## System layers
+## System layers (target)
 
 ```mermaid
 flowchart TB
@@ -106,7 +190,7 @@ flowchart TB
         direction LR
         VIEWS["React Views & Playback Controls"]
         STORE["Zustand Global Store"]
-        RENDER["Canvas 2D / D3.js Renderers"]
+        RENDER["Canvas 2D / D3.js Renderers<br/>(D3.js planned)"]
         
         VIEWS ~~~ STORE ~~~ RENDER
     end
@@ -145,8 +229,8 @@ flowchart TB
     subgraph Infrastructure ["Infrastructure & Persistence Layer"]
         direction LR
         GTFS["GTFS Feed Parsers"]
-        ORM["SQLAlchemy ORM Repositories"]
-        DB[("PostgreSQL Database")]
+        ORM["SQLAlchemy ORM Repositories<br/>(planned)"]
+        DB[("PostgreSQL Database<br/>(planned)")]
         
         GTFS ~~~ ORM ~~~ DB
     end
@@ -160,7 +244,9 @@ flowchart TB
     classDef pureDomain fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
     class Domain pureDomain;
 ```
-## Domain model and class diagrams
+## Domain model and class diagrams (target)
+
+The full target design. The [as-built domain model](#as-built-domain-model-release-1) at the top of the page shows what is in the code at Release 1.
 
 ```mermaid
 classDiagram

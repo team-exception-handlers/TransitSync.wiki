@@ -82,6 +82,28 @@ flowchart LR
 
 Strategy pattern: all 6 strategies share one interface. Holds are checked against the true state, not the estimate.
 
+## Directory structure
+
+The folders in the [repository](https://github.com/team-exception-handlers/TransitSync) follow the layers in the as-built architecture above. Each layer only depends on the layers below it: the web app only talks to the API over HTTP, the API calls the simulator, and the simulator never imports anything from the API or the scripts.
+
+| Folder | Layer in the architecture | What's in it |
+|---|---|---|
+| [`web/src/components/`](https://github.com/team-exception-handlers/TransitSync/tree/main/web/src/components) | Web app: views | React components: station canvas, playback controls and timeline, connection picker, run settings panel, decision view |
+| [`web/src/store/`](https://github.com/team-exception-handlers/TransitSync/tree/main/web/src/store) | Web app: playback store | Zustand stores for playback and run settings |
+| [`web/src/lib/`](https://github.com/team-exception-handlers/TransitSync/tree/main/web/src/lib) | Web app: client logic | API client, playback clock, snapshot and corridor interpolation, passenger sampling, response validation |
+| [`web/src/types/`](https://github.com/team-exception-handlers/TransitSync/tree/main/web/src/types), [`web/src/data/`](https://github.com/team-exception-handlers/TransitSync/tree/main/web/src/data) | Web app | TypeScript types for API data, and bundled sample data used when no API is configured |
+| [`api/`](https://github.com/team-exception-handlers/TransitSync/tree/main/api) | API | FastAPI routes (`main.py`), settings validation, the simulation run service and cache (`simulation_run.py`), and the conversion from the event log to the station-view format (`station_view.py`, `passenger_tracks.py`) |
+| [`simulator/engine/`](https://github.com/team-exception-handlers/TransitSync/tree/main/simulator/engine) | Simulator: event engine | Event queue and clock, event types, runner, random streams, event log writers, walking and runtime samplers |
+| [`simulator/trains/`](https://github.com/team-exception-handlers/TransitSync/tree/main/simulator/trains), [`simulator/passengers/`](https://github.com/team-exception-handlers/TransitSync/tree/main/simulator/passengers) | Simulator: trains, passengers, transfers | Train generation, movement, dwell and disruptions; passenger demand, generation, corridors and platform queues |
+| [`simulator/control/`](https://github.com/team-exception-handlers/TransitSync/tree/main/simulator/control) | Simulator: decision engine and operating rules | Decision pipeline, observation builder, prediction error, break-even and hold search, rolling horizon, operating rules, decision audit, and the six strategies in [`strategies/`](https://github.com/team-exception-handlers/TransitSync/tree/main/simulator/control/strategies) |
+| [`simulator/`](https://github.com/team-exception-handlers/TransitSync/tree/main/simulator) (top level) | Simulator: shared model | Network model, timetables, scenarios and disruption presets |
+| [`scripts/`](https://github.com/team-exception-handlers/TransitSync/tree/main/scripts) | Data: extraction scripts | Read the GTFS feeds from Supabase and generate the reference network |
+| [`config/`](https://github.com/team-exception-handlers/TransitSync/tree/main/config) | Data: reference network JSON | The extracted network (`reference_network/`), demo scenarios (`scenarios/`), station map geometry and the interchange mapping |
+| [`tests/`](https://github.com/team-exception-handlers/TransitSync/tree/main/tests), [`web/tests/`](https://github.com/team-exception-handlers/TransitSync/tree/main/web/tests) | Tests | The same layout as the code they test (`tests/simulator/control/` tests `simulator/control/`, and so on) |
+| [`.github/workflows/`](https://github.com/team-exception-handlers/TransitSync/tree/main/.github/workflows), [`Dockerfile`](https://github.com/team-exception-handlers/TransitSync/blob/main/Dockerfile), [`docker-compose.yml`](https://github.com/team-exception-handlers/TransitSync/blob/main/docker-compose.yml), [`.claude/skills/`](https://github.com/team-exception-handlers/TransitSync/tree/main/.claude/skills) | Tooling | CI pipelines, containers and the shared coding instructions for AI assistants |
+
+One exception to keep in mind: the runner in `simulator/engine/` imports the decision audit writer and the post-run checks from `simulator/control/`, so the engine is not fully independent of the decision layer.
+
 ## Target architecture (planned)
 
 The full design. Not built yet: the D3.js charts and the PapaParse / html2canvas exporters, SciPy fitting, Pandas metrics, the SQLAlchemy / PostgreSQL persistence tier for scenarios and run manifests, and the `/scenarios`, `/runs`, `/sweep` and `/export` endpoints. Today the GTFS feeds are stored in Supabase (PostgreSQL) and only the offline extraction scripts read them. These parts are marked *(planned)* in the diagrams.

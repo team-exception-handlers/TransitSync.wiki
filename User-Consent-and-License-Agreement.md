@@ -6,7 +6,7 @@ TransitSync is an public academic research prototype and therefore free for anyo
 
 All data measurements taken by our team during this research project are completely anonymous. No names or identifying information was recorded.
 
-Current testing focuses on software testing using Jest, mocking, and GitHub Actions rather than human-participant studies.
+Current testing focuses on software testing using pytest, Vitest, mocking, and GitHub Actions rather than human-participant studies.
 
 If human-participant testing is introduced later, participants will be informed about what information is collected, why it is collected, how it will be used, and their right to stop participating.
 

@@ -342,6 +342,6 @@ No GitHub release has been created for Release 1 yet. The table below covers the
 | Gur | Set up the FastAPI backend and Docker Compose, and built the station layout and simulation run endpoints. Met the stakeholder with Samuel. | #153, #74, #180, #268, PR #176, PR #178, PR #184, PR #205 |
 | Samuel | Built the run settings client and panel (strategy, maximum hold, threshold, error magnitude, passenger flow and disruption), mode-switch markers, passenger time-sync tests and the corridor walking fix, and merged the stranded station-map PRs. Fixed the Docker SonarQube security issues, recorded and edited the presentation, wrote the Sprint 3 retrospective and met the stakeholder. | #45, #50, #60, #72, #182, #183, #217, #223, #224, #267, PR #208, PR #210 to PR #215, PR #347, PR #348, PR #350, PR #352 |
 
-The jump on November 10 and 11 in the chart below is the 13 documentation and presentation issues that were added to the milestone partway through the sprint. Of the 14 issues still open, 7 are [LLL] issues and 4 are the Sprint 3 documentation issues (#218 to #221).
+The jumps on November 10 and 11, and the larger planned total, come from documentation and presentation issues added to the milestone partway through the sprint: 14 on November 10 and 11, and 12 more on November 17 for the wiki work done that day (#354 to #365, opened and closed the same day). Of the 8 issues still open, 7 are [LLL] issues and one is the disruption configuration task (#25).
 
-<img width="640" height="480" alt="Iteration-4-burndown" src="https://github.com/user-attachments/assets/3e7765f3-e304-450b-a939-87dd6a77edf3" />
+<img width="640" height="480" alt="Iteration-4-burndown" src="https://github.com/user-attachments/assets/d68fcea1-3834-4fa1-a450-e7b8aa6540ce" />

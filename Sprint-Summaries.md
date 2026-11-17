@@ -268,7 +268,7 @@ Sprint 4 finished the decision engine and connected the simulator to the web app
 **What slipped?**
 - Disruption configuration (#25) only has an on/off switch. The run endpoint only accepts one fixed REM delay, so the disruption types and presets from #29 still need API support. US-1.5 (#7) stays open until then.
 - US-2.4 (#34) stays open: a new task for mandatory clearance waits (#206) was added on November 9.
-- US-1.4, US-2.1, US-2.6 and US-3.1 have all their tasks closed but are still open, waiting for their demo steps and customer signoff.
+- US-2.1 (#31), US-2.6 (#36) and US-3.1 (#65) were closed on November 17, once their demo steps passed after PRs #343 and #344. US-1.4 (#6) stays open: the dwell model (#22) is unit-tested but not yet used by the simulator, so every metro dwell is a fixed 30 s, and the app's runs never fill a train, so nobody is left behind. Tasks 1.4.5 and 1.4.6 cover this in Iteration 5.
 - Stacked PRs #172 and #173 were merged into their parent branches instead of `main`, so the work only reached `main` through a catch-up merge (#208) on November 9.
 - The last front-end PRs (#210 to #215) were merged on the morning of November 10 with quick reviews, and were flagged afterwards for a more thorough review.
 - Only 9 of 11 members have an [LLL] issue so far, and two of those (#195, #345) are not on the Release 1 milestone.

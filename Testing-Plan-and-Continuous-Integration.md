@@ -1,6 +1,6 @@
 ## Testing Strategy
 
-Tests cover the complete core logic of the project. Python code is tested with `pytest`, with `Hypothesis` for property tests. Python code is tested by `Ruff`. TypeScript code is tested with `Jest`. Mocking isolates components from Supabase and the network.
+Tests cover the complete core logic of the project. Python code is tested with `pytest`, with `Hypothesis` for property tests. Python code is tested by `Ruff`. TypeScript code is tested with `Vitest` and React Testing Library. Mocking isolates components from Supabase and the network.
 
 | Test type | What it checks | Example |
 |---|---|---|
@@ -9,7 +9,8 @@ Tests cover the complete core logic of the project. Python code is tested with `
 | Determinism | Same scenario and seed give byte-identical output | `test_same_scenario_and_seed_give_byte_identical_output` |
 | Integration | Components working together | `test_smoke_run_with_no_control_strategy_writes_the_expected_log` |
 | Data processing | GTFS extraction and walking-time fit | Planned |
-| Front end | UI behaviour (Jest, Playwright) | Planned |
+| Front end | UI behaviour and component state (Vitest, React Testing Library) | `tests/components/run-settings-panel.test.tsx` |
+| End to end | Full browser workflows (Playwright) | Planned |
 
 ## PR Review Stategy
 

@@ -32,3 +32,34 @@ Terms used below:
 - **Dev only:** it is a dev dependency, so it never ships in the built site or the nginx image
 
 **Added in:** [#351](https://github.com/team-exception-handlers/TransitSync/pull/351)
+
+## Build and deployment
+
+### Locked Python dependencies for the Docker image: chose pip-tools 7.6.2
+
+**Need:** SonarQube Cloud rule `docker:S8544` flagged the root `Dockerfile` because it installed from `requirements.txt`, which pins only our 6 direct packages. The 12 packages those depend on (such as `starlette`, `anyio` and `pydantic-core`) were whatever was newest on the day the image was built, and nothing checked that the downloaded files were the expected ones. We need a lock file that pins every package, direct and transitive, with the hash of each file, and that works for both the x86 CI runners and ARM laptops.
+
+Terms used below:
+- **Transitive dependency:** a package we never import ourselves, pulled in because one of our packages needs it
+- **Lock file:** a generated list of the exact version of every package to install, including transitive ones
+- **Hash:** a fingerprint (SHA-256) of a downloaded file. With `pip install --require-hashes`, pip refuses any file whose fingerprint does not match the lock, so a tampered or swapped package cannot be installed
+- **Wheel:** a prebuilt package file. Packages with compiled code, such as `numpy`, publish a different wheel for each operating system and processor
+
+| Option | Pros | Cons | Licence | Maintained (last release) | Fit for TransitSync |
+|---|---|---|---|---|---|
+| pip-tools (`pip-compile`) | Writes a normal requirements file that plain `pip install --require-hashes` reads. `--generate-hashes` records the hash of every published file for each version, so one lock works on every platform. Small, pip-based tool that fits our pip and `requirements*.txt` workflow | Resolves markers for the Python version it runs on, so the lock must be generated with Python 3.12 (our `.venv` and CI both are). One more dev dependency | BSD-3-Clause | Yes (7.7.0, 2026-11-16; we pin 7.6.2 from 2026-10-07) | Good. No change to how anyone installs packages; only the Dockerfile reads the lock |
+| pip's built-in `pip lock` | Already installed, no new dependency. Writes the standard `pylock.toml` format (PEP 751), which `pip install -r` can read | Records only the wheel for the machine that ran it. A lock made on a Mac holds macOS `numpy` wheels, so the Linux Docker build fails. We would need one lock per platform | MIT (part of pip) | Yes (pip 26.3) | Poor today. Tested: the lock only contained `macosx_14_0_arm64` wheels |
+| uv (`uv pip compile --universal --generate-hashes`) | Very fast. `--universal` writes one lock valid for every platform and Python version | A large new tool (a Rust binary) that overlaps with pip, venv and pip-tools. The team installs with pip, and the generic skills already note that we do not use uv | MIT OR Apache-2.0 | Yes (0.13.8, 2026-11-12) | Works, but adds a second package manager for one file |
+| Poetry | Full project manager with its own `poetry.lock` | Replaces `requirements*.txt` with `pyproject.toml` sections and its own install command; the Dockerfile would need Poetry installed or an export step | MIT | Yes (2.5.1, 2026-09-20) | Poor. Far bigger change than the problem needs |
+
+**Decision:** pip-tools 7.6.2, in `requirements-dev.txt`.
+
+**Rationale:**
+- **Cross-platform:** the hashes cover every published file of each pinned version, so one lock builds on x86 CI and ARM Macs. Tested by building the image for both `linux/amd64` and `linux/arm64`
+- **Fits the workflow:** output is a requirements file, so the Dockerfile still uses plain `pip install`. Developers keep editing `requirements.txt` and run one command to update `requirements.lock`
+- **Reproducible:** regenerating on Linux and on macOS with Python 3.12 gives a byte-identical lock, which lets CI fail when `requirements.txt` changes without the lock
+- **Release age:** 7.7.0 came out the day before this change, so we pinned 7.6.2, which had been public for over a month
+- **Licence:** BSD-3-Clause, compatible with the project
+- **Dev only:** never installed in the Docker image
+
+**Added in:** [#352](https://github.com/team-exception-handlers/TransitSync/pull/352)

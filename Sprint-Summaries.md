@@ -250,3 +250,97 @@ No GitHub release was created for Sprint 3. The table below covers the pull requ
 | Samuel | Wrote the Sprint 2 wiki pages (summary, velocity, contractor estimate, retrospective, breakdown by individual) and added the Release 1 mockups to the wiki. | #156, #157, #158, #159, #160, #161 |
 
 <img width="640" height="480" alt="Iteration-3-burndown" src="https://github.com/user-attachments/assets/e9fc73ce-914a-41b4-9260-27bd340b2d15" />
+
+---
+
+## Sprint 4
+
+**Due:** November 17, 2026 (Release 1)
+
+### Overall summary
+
+Sprint 4 finished the decision engine and connected the simulator to the web app for Release 1. On the engine side, the team added the prediction error model, the connection protection, rolling-horizon and adaptive strategies (with irregularity detection and mode switching), downstream cost evaluation, boarding and alighting, the crowding penalty and capacity limits with left-behind passengers. On the API side, we set up the FastAPI backend, the station layout endpoint and the simulation run endpoint, and added Docker Compose for the backend and front end. The web app now runs real simulations: the station map, passenger markers and corridor animation, the operating rules and refusal view, connection data retrieval, and a run settings panel for the strategy, maximum hold, threshold, error magnitude, passenger flow and disruption. After the code freeze we cleared the high-severity SonarQube issues and about 50 medium ones, recorded the Release 1 presentation and demo, and met our stakeholder in person.
+
+### Velocity and contractor estimate
+
+**Did we accomplish what we planned?** Yes, for the code. The [Iteration 4 (Release 1) milestone](https://github.com/team-exception-handlers/TransitSync/milestone/4) has 27 task issues (57.5 estimated hours). 25 of them (52.5 h, 91%) are closed: 23 during this sprint and 2 (#45, #50) at the end of Sprint 3. All Release 1 code was finished on November 10 across 43 merged pull requests (#171 to #215 and #335 to #352). Six user stories had their last tasks finished this sprint: US-1.4 (#6), US-2.1 (#31), US-2.5 (#35), US-2.6 (#36), US-3.1 (#65) and US-3.2 (#66), 31 story points. We also closed stories whose tasks were done in earlier sprints: US-1.1 (#3), US-1.2 (#4), US-1.3 (#5), US-2.2 (#32), US-2.3 (#33), US-3.3 (#67) and US-3.4 (#68).
+
+**What slipped?**
+- Disruption configuration (#25) only has an on/off switch. The run endpoint only accepts one fixed REM delay, so the disruption types and presets from #29 still need API support. US-1.5 (#7) stays open until then.
+- US-2.4 (#34) stays open: a new task for mandatory clearance waits (#206) was added on November 9.
+- US-1.4, US-2.1, US-2.6 and US-3.1 have all their tasks closed but are still open, waiting for their demo steps and customer signoff.
+- Stacked PRs #172 and #173 were merged into their parent branches instead of `main`, so the work only reached `main` through a catch-up merge (#208) on November 9.
+- The last front-end PRs (#210 to #215) were merged on the morning of November 10 with quick reviews, and were flagged afterwards for a more thorough review.
+- Only 9 of 11 members have an [LLL] issue so far, and two of those (#195, #345) are not on the Release 1 milestone.
+
+**Was anything done early?** The SonarQube cleanup went further than planned: all 13 high-severity issues found after the freeze (#335, #336) and about 50 medium issues (#337) were fixed, against our goal of 20 mediums per iteration. The Release 2 mockups were also made (their issue, #216, is still open), and the Iteration 5 plan was posted on November 16.
+
+**Contractor estimate:** about 110.5 hours at a junior contractor rate of $50/h CAD, for a total of **$5,525**. Engine and UI hours come from the estimates on each closed task issue. The other rows are estimated per task because time was not tracked this sprint.
+
+| Area | Est. hours | Cost |
+|---|---:|---:|
+| Engine and API tasks (error model, connection protection, rolling horizon, adaptive switching, boarding, crowding and capacity, FastAPI, run endpoint, demo scenarios) | 41 | $2,050 |
+| Web app tasks (station map, markers and animation, rules and refusal view, connection data, run settings panel) | 9.5 | $475 |
+| Integration fixes outside the task estimates (catch-up merge, corridor walking fix, mode switches in the run response, Docker Compose) | 8 | $400 |
+| SonarQube and Docker security cleanup (#335 to #337, #350 to #352) | 10 | $500 |
+| Code review (43 PRs, including stacked PRs reviewed in order) | 12 | $600 |
+| Release 1 presentation (slides, demo, code walkthrough, recording and editing) | 15 | $750 |
+| Documentation (Sprint 3 wiki pages, wiki updates, README rewrite, meeting minutes, [LLL] issues) | 12 | $600 |
+| Stakeholder meeting and preparation | 3 | $150 |
+| **Total** | **110.5** | **$5,525** |
+
+### Retrospective
+
+Full board: [Iteration 4 retrospective](https://www.reetro.app/board/6ad0d8404566b2826f90636c/6afc78fbd7c791c4c261db1e)
+
+**What went well?**
+- The task doc and dependency graph made it clear who was blocked on whom, and the S4 - R1 tab was our single source of truth for Release 1.
+- The PR size limit and the second reviewer for big PRs kept most reviews manageable.
+- SonarQube issues were cleared right after the freeze (13 high and about 50 medium).
+- Calling Dr. Amador Jimenez got us an in-person meeting after weeks of unanswered emails, and he gave much better feedback (and a government contact) than any email.
+- Priyesh's recorded demo walkthrough helped the people presenting catch up.
+
+**What went wrong?**
+- The last batch of PRs was merged right before the code freeze with light reviews, and had to be flagged for a full review afterwards.
+- Stacked PRs #172 and #173 were merged into their parent branches instead of `main`, and needed a catch-up PR.
+- Front-end integration was left until the last day before the freeze, and some of it was written quickly to unblock other work.
+- Only a few people understood how to use the UI the day before the stakeholder demo.
+- Most of the retrospective boards were only filled in by one person.
+
+**What improvements will we make?**
+- Call the stakeholder first when we need him, and keep in-person visits going.
+- Write meeting minutes during the meeting.
+- Name the AI tool in every PR declaration, and fill in the template on every PR, even small ones.
+- Put the next iteration's issues on milestones before the sprint starts.
+- Avoid large stacked PRs, and always check the base branch before merging.
+- Make sure more than one person can run and explain the UI, and keep recording walkthroughs.
+- Everyone adds at least one or two cards to each retrospective board.
+
+### Refactoring Summary
+| Refactoring Type | Commit | Reason |
+|---|---|---|
+| Extract Method | [Commit](https://github.com/team-exception-handlers/TransitSync/commit/5386b3755193305656f23f18c4aaf6c9a5de3a57) | The same integer check for passenger counts (reject booleans, accept NumPy integers, convert to a Python `int`) was copied into the train constructor, `board` and `alight`. It is now one `_whole_count` helper, which was one of the improvements from the Sprint 3 retrospective. Each caller keeps its own range check and error message. |
+| Extract Method | [Commit](https://github.com/team-exception-handlers/TransitSync/commit/367c64931d8d3867db631d68fb38d87817c5de77) | SonarQube flagged the `StationCanvas` drawing effect for a cognitive complexity of 16 (the limit is 15). Each drawing step is now its own function (`sizeCanvas`, `drawCorridors`, `drawPlatforms`, `drawTrains`, `drawPassengerCount`), so the effect is a short list of calls. The existing canvas tests check every draw call, so the picture did not change. |
+| Replace Magic Literal with Constant | [Commit](https://github.com/team-exception-handlers/TransitSync/commit/24e45dbbf6a6711c5395c854a0e5c0922dcad2a6) | The same dwell error message was written out in three `raise` statements in `door_throughput.py`. It is now one `_INVALID_DWELL` constant, so the type, overflow and range checks always report the same error. |
+
+### Breakdown by individual
+
+No GitHub release has been created for Release 1 yet. The table below covers the pull requests merged for the [Iteration 4 (Release 1) milestone](https://github.com/team-exception-handlers/TransitSync/milestone/4), plus the Release 1 presentation and documentation.
+
+| Member | Contribution | Issues and PRs |
+|---|---|---|
+| Priyesh | Built the prediction error model, a test showing prediction errors drift between paired runs, and estimates in the decision audit. Fixed the high-severity SonarQube issues after the freeze and rewrote the README to follow the course template. Wrote the Iteration 4 and 5 task plans and dependency graphs, recorded the demo walkthrough, prepared the code walkthrough and did most of the code reviews. | #39, #192, #229, #191, PR #187, PR #193, PR #204, PR #335, PR #336, PR #346 |
+| Darcy | Implemented connection data retrieval and connected the selected connection to simulation data. Set up SonarQube for VS Code and the front end and fixed about 50 medium SonarQube issues. | #78, #79, #334, PR #202, PR #209, PR #337, PR #351 |
+| Amanda | Implemented the connection protection strategy, and made the users and impact and planning and process slides. | #51, #226, #227, #340, PR #201 |
+| Ria | Prepared the passenger movement data for playback. Suggested calling the stakeholder, which got us the meeting. | #73, #195, PR #203 |
+| Lucas | Implemented irregularity detection and adaptive mode switching. | #63, #64, #345, PR #194, PR #207 |
+| Derek | Implemented rolling-horizon planning across stations and downstream cost evaluation, as four stacked PRs. | #61, #62, PR #196, PR #197, PR #198, PR #199 |
+| Oussama | Implemented passenger boarding and alighting. | #100, #349, PR #181 |
+| Chris | Built the station map scaling, sampled passenger markers, corridor animation, the selected connection highlight, and the operating rules and refusal view. | #54, #55, #69 to #71, #77, PR #171, PR #172, PR #173, PR #174, PR #175 |
+| Mustafa | Implemented the crowding penalty, the capacity limit with left-behind passengers (with a stateful test prototype) and the fixed-seed demo scenarios. Fixed corridor geometry caching from review. | #23, #24, #189, #185, PR #179, PR #186, PR #188, PR #190 |
+| Gur | Set up the FastAPI backend and Docker Compose, and built the station layout and simulation run endpoints. Met the stakeholder with Samuel. | #153, #74, #180, #268, PR #176, PR #178, PR #184, PR #205 |
+| Samuel | Built the run settings client and panel (strategy, maximum hold, threshold, error magnitude, passenger flow and disruption), mode-switch markers, passenger time-sync tests and the corridor walking fix, and merged the stranded station-map PRs. Fixed the Docker SonarQube security issues, recorded and edited the presentation, wrote the Sprint 3 retrospective and met the stakeholder. | #45, #50, #60, #72, #182, #183, #217, #223, #224, #267, PR #208, PR #210 to PR #215, PR #347, PR #348, PR #350, PR #352 |
+
+The jump on November 10 and 11 in the chart below is the 13 documentation and presentation issues that were added to the milestone partway through the sprint. Of the 14 issues still open, 7 are [LLL] issues and 4 are the Sprint 3 documentation issues (#218 to #221).
+
+<img width="640" height="480" alt="Iteration-4-burndown" src="https://github.com/user-attachments/assets/3e7765f3-e304-450b-a939-87dd6a77edf3" />

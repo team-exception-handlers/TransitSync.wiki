@@ -7,7 +7,7 @@ Who has used TransitSync so far, what they told us, and how it changes our plan.
 | Release | How it runs | Who has seen it |
 |---|---|---|
 | Release 1 (November 17, 2026) | Locally with Docker Compose (`docker compose up --build`), see the README | Our stakeholder, Dr. Luis Amador Jimenez (Concordia, transportation systems), in an in-person demo on November 13, 2026 |
-| Release 1 | Same local setup, on a team member's machine | Five students outside the team (Sophie, Kevin, Amira, Tessa and Jess), in an informal test run by a team member before the release |
+| Release 1 | Same local setup, on Amanda's machine | Five students outside the team (Sophie, Kevin, Amira, Tessa and Jess), in an informal test run by Amanda on the weekend of November 14–15, 2026 |
 
 The app only runs on a developer's machine for now, so every session so far has been in person with a team member present.
 
@@ -40,9 +40,9 @@ Samuel and Gur demoed Release 1 to Dr. Amador Jimenez in EV 6.159. He thinks the
 | 11 | Make the tool flexible enough for other networks (he showed Ottawa as an example) | [#376](https://github.com/team-exception-handlers/TransitSync/issues/376) | Choose between an in-app map drawer and a map importer, then test one interchange outside Montreal |
 | 12 | Think about the whole trip chain, like park and ride | [#377](https://github.com/team-exception-handlers/TransitSync/issues/377) | Out of scope this year; noted as a future extension |
 
-## User testing with five students, Release 1
+## User testing with five students, November 14–15, 2026
 
-A team member had five students outside the team try Release 1 and noted what each of them said. None of them work in transit; one (Sophie) rides the REM every day.
+Amanda had five students outside the team try Release 1 over the weekend and noted what each of them said. None of them work in transit; one (Sophie) rides the REM every day.
 
 **What worked:** the problem made sense right away to someone who commutes on the REM, the run was smooth, setup was easier than expected, and seeing why a train was held felt "satisfying, like watching a replay".
 

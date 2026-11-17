@@ -4,6 +4,7 @@ Welcome to the TransitSync wiki!
 ## Project work
 - [[Meeting Minutes]]
 - [[Sprint Summaries]]
+- [[Stakeholder and User Feedback]]
 - [[Risks]]
 - [[Personas]]
 - [[Economic Impact]]

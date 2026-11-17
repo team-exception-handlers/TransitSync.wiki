@@ -274,7 +274,7 @@ Sprint 4 finished the decision engine and connected the simulator to the web app
 - The last front-end PRs (#210 to #215) were merged on the morning of November 10 with quick reviews, and were flagged afterwards for a more thorough review.
 - Only 9 of 11 members have an [LLL] issue so far, and two of those (#195, #345) are not on the Release 1 milestone.
 
-**Was anything done early?** The SonarQube cleanup went further than planned: all 13 high-severity issues found after the freeze (#335, #336) and about 50 medium issues (#337) were fixed, against our goal of 20 mediums per iteration. The Release 2 mockups were also made (their issue, #216, is still open), and the Iteration 5 plan was posted on November 16.
+**Was anything done early?** The SonarQube cleanup went further than planned: all 13 high-severity issues found after the freeze (#335, #336) and about 50 medium issues (#337) were fixed, against our goal of 20 mediums per iteration. The Release 2 mockups were also made (#216), and the Iteration 5 plan was posted on November 16.
 
 **Contractor estimate:** about 110.5 hours at a junior contractor rate of $50/h CAD, for a total of **$5,525**. Engine and UI hours come from the estimates on each closed task issue. The other rows are estimated per task because time was not tracked this sprint.
 

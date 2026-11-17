@@ -1,3 +1,5 @@
+<p>Tools marked <em>(planned)</em> are part of the design but are not in the code yet.</p>
+
 <table>
   <thead>
     <tr>
@@ -23,13 +25,13 @@
       <td><a href="https://docs.python.org/3/library/heapq.html">docs.python.org/3/library/heapq</a> (Python 3.12+)</td>
     </tr>
     <tr>
-      <td><strong>NumPy & SciPy</strong></td>
+      <td><strong>NumPy</strong> & <strong>SciPy</strong> <em>(SciPy planned)</em></td>
       <td>Scientific computation, probability distributions, and parameter fitting</td>
       <td>Essential for sampling right-skewed walking and dwell times (Lognormal/Gamma), Maximum Likelihood Estimation, and isolating random substreams for Common Random Numbers (CRN) variance reduction.</td>
       <td><a href="https://scipy.org/">scipy.org</a> / <a href="https://numpy.org/">numpy.org</a></td>
     </tr>
     <tr>
-      <td><strong>Pandas</strong></td>
+      <td><strong>Pandas</strong> <em>(planned)</em></td>
       <td>Tabular data manipulation, time bucketing, and metric aggregation</td>
       <td>Efficiently groups passenger records into time buckets, computes median/95th percentiles, and handles helped-versus-harmed group classifications.</td>
       <td><a href="https://pandas.pydata.org/">pandas.pydata.org</a> (v2.2+)</td>
@@ -52,13 +54,13 @@
       <td><strong>React (with TypeScript)</strong></td>
       <td>Frontend web application framework</td>
       <td>Component-driven architecture with compile-time type safety; prevents state mismatches across complex passenger records, station models, and playback data.</td>
-      <td><a href="https://react.dev/">react.dev</a> (v18+)</td>
+      <td><a href="https://react.dev/">react.dev</a> (v19)</td>
     </tr>
     <tr>
       <td><strong>Zustand</strong></td>
       <td>Frontend state management for simulation playback and controls</td>
       <td>Provides lightweight, boilerplate-free state management to synchronize the shared simulation clock, scrubbing, rewinding, and variable playback speeds (0.5x, 2x, 10x) across side-by-side views.</td>
-      <td><a href="https://zustand-demo.pmnd.rs/">zustand-demo.pmnd.rs</a> (v4.5+)</td>
+      <td><a href="https://zustand-demo.pmnd.rs/">zustand-demo.pmnd.rs</a> (v5)</td>
     </tr>
     <tr>
       <td rowspan="4"><strong>Visualization & Reporting</strong></td>
@@ -68,38 +70,38 @@
       <td>Browser CanvasRenderingContext2D API (no package dependency)</td>
     </tr>
     <tr>
-      <td><strong>D3.js</strong></td>
+      <td><strong>D3.js</strong> <em>(planned)</em></td>
       <td>Data-driven visualization library</td>
       <td>Offers custom SVG/Canvas rendering for dual-series comparison charts, confidence intervals, percentile markers (median and 95th), and sensitivity curves.</td>
       <td><a href="https://d3js.org/">d3js.org</a> (v7+)</td>
     </tr>
     <tr>
-      <td><strong>PapaParse</strong></td>
+      <td><strong>PapaParse</strong> <em>(planned)</em></td>
       <td>Client-side CSV generation and parsing</td>
       <td>Converts simulation output datasets into formatted CSV downloads in the browser for user data exports without adding server load.</td>
       <td><a href="https://papaparse.com/">papaparse.com</a> (v5.4+)</td>
     </tr>
     <tr>
-      <td><strong>html2canvas</strong></td>
+      <td><strong>html2canvas</strong> <em>(planned)</em></td>
       <td>Client-side visual chart export</td>
       <td>Captures rendered comparison charts and distribution graphs into high-resolution image downloads directly from the user interface.</td>
       <td><a href="https://html2canvas.hertzen.com/">html2canvas.hertzen.com</a> (v1.4+)</td>
     </tr>
     <tr>
       <td rowspan="2"><strong>Database & Persistence</strong></td>
-      <td><strong>PostgreSQL</strong></td>
-      <td>Primary relational database</td>
-      <td>Provides reliable ACID storage for user-saved scenarios, parameter presets (peak/off-peak), and historical run manifests (seeds, code version, active operating rules).</td>
+      <td><strong>PostgreSQL (Supabase)</strong></td>
+      <td>Relational database</td>
+      <td>In use: the STM and REM GTFS feeds are stored in Supabase (PostgreSQL), and the offline extraction scripts in <code>scripts/</code> read them with psycopg to build the reference network JSON. Planned: storage for user-saved scenarios, parameter presets (peak/off-peak), and historical run manifests (seeds, code version, active operating rules). The app itself does not use a database yet.</td>
       <td><a href="https://www.postgresql.org/">postgresql.org</a> (v16+)</td>
     </tr>
     <tr>
-      <td><strong>SQLAlchemy</strong></td>
+      <td><strong>SQLAlchemy</strong> <em>(planned)</em></td>
       <td>Object-Relational Mapper (ORM)</td>
       <td>Integrates PostgreSQL with FastAPI models cleanly, allowing typed queries and straightforward schema migrations.</td>
       <td><a href="https://www.sqlalchemy.org/">sqlalchemy.org</a> (v2.0+)</td>
     </tr>
     <tr>
-      <td rowspan="3"><strong>Testing & Verification</strong></td>
+      <td rowspan="4"><strong>Testing & Verification</strong></td>
       <td><strong>Pytest & Hypothesis</strong></td>
       <td>Backend unit and property-based testing framework</td>
       <td>Hypothesis enables automated generation of edge-case scenarios to guarantee that safety limits (e.g., minimum headway gap, maximum hold length) are never breached.</td>
@@ -112,7 +114,13 @@
       <td><a href="https://docs.astral.sh/ruff/">docs.astral.sh/ruff</a> (v0.17.1)</td>
     </tr>
     <tr>
-      <td><strong>Playwright</strong></td>
+      <td><strong>Vitest & React Testing Library</strong></td>
+      <td>Front end unit and component testing</td>
+      <td>Vitest reuses the Vite build config, so TypeScript and JSX need no separate test transform. Testing Library finds elements by role and label, the way a user or screen reader would.</td>
+      <td><a href="https://vitest.dev/">vitest.dev</a> (v5.1) / <a href="https://testing-library.com/docs/react-testing-library/intro/">testing-library.com</a></td>
+    </tr>
+    <tr>
+      <td><strong>Playwright</strong> <em>(planned)</em></td>
       <td>End-to-end (E2E) and blackbox UI testing</td>
       <td>Automates browser workflows to verify playback controls, parameter inputs, scenario comparisons, and error state handling.</td>
       <td><a href="https://playwright.dev/">playwright.dev</a> (v1.47+)</td>
@@ -121,7 +129,7 @@
       <td rowspan="2"><strong>DevOps & CI/CD</strong></td>
       <td><strong>Docker & Docker Compose</strong></td>
       <td>Containerization and local environment orchestration</td>
-      <td>Packages the backend engine, API, database, and frontend to guarantee consistent runtime environments and cross-platform seed determinism.</td>
+      <td>Packages the backend (simulation engine and API) and the frontend to guarantee consistent runtime environments and cross-platform seed determinism.</td>
       <td><a href="https://www.docker.com/">docker.com</a> (v27+)</td>
     </tr>
     <tr>

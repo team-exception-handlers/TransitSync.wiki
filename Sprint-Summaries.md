@@ -353,4 +353,4 @@ No GitHub release has been created for Release 1 yet. The table below covers the
 
 The jumps on November 10 and 11, and the larger planned total, come from documentation and presentation issues added to the milestone partway through the sprint: 14 on November 10 and 11, and 12 more on November 17 for the wiki work done that day (#354 to #365, opened and closed the same day). Of the 8 issues still open, 7 are [LLL] issues and one is the disruption configuration task (#25).
 
-<img width="640" height="480" alt="Iteration-4-burndown" src="https://github.com/user-attachments/assets/d68fcea1-3834-4fa1-a450-e7b8aa6540ce" />
+<img width="640" height="480" alt="image" src="https://github.com/user-attachments/assets/d236fcdb-aebc-4fbb-9de8-c5644210d2a9" />

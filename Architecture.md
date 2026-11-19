@@ -517,7 +517,7 @@ sequenceDiagram
 
 ## Architecture changes
 
-The station view currently uses the browser's Canvas 2D API, rather than the originally proposed PixiJS/WebGL renderer. `StationCanvas` draws platforms, corridors, trains and sampled passenger markers from deterministic playback snapshots. `fitLayout` preserves the map's aspect ratio; a `ResizeObserver` tracks the available view size, and device-pixel-ratio scaling keeps the canvas sharp. Passenger markers are capped at 60 per selected connection, with the true count displayed alongside the sample. PixiJS is not a current frontend dependency; a future renderer change would require a separate decision.
+The station view currently uses the browser's Canvas 2D API, rather than the originally proposed PixiJS/WebGL renderer. `StationCanvas` draws platforms, corridors, trains and sampled passenger markers from deterministic playback snapshots. `fitLayout` preserves the map's aspect ratio; a `ResizeObserver` tracks the available view size, and device-pixel-ratio scaling keeps the canvas sharp. Passenger markers are capped at 60 per selected connection, with the true count displayed alongside the sample. A passenger the user selects by clicking is always added to that sample and drawn with a ring, so following someone never makes their marker disappear ([#237](https://github.com/team-exception-handlers/TransitSync/issues/237)). PixiJS is not a current frontend dependency; a future renderer change would require a separate decision.
 
 | Date | What changed | Why | Related issue or pull request |
 |---|---|---|---|

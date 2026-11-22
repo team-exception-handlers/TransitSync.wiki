@@ -515,6 +515,37 @@ sequenceDiagram
     TR->>EQ: schedule(TrainArrival, nextStation)
 ```
 
+## State Diagrams (Train and Transferring Passenger)
+
+A state diagram shows the states one object can be in and the events that move it from one state to the next. Each arrow is labelled `event [guard] / action`: the event that causes the change, an optional condition (the guard) that must be true, and what the simulator does during the change. A diamond is a choice point where the guards decide the next state. A large rounded box that holds other states is a composite state. Event names match `simulator/engine/events.py`.
+
+### Train
+
+![UML state diagram of a train in the simulator](https://raw.githubusercontent.com/team-exception-handlers/TransitSync/main/state-diagrams/train-states.png)
+
+Editable draw.io XML: [state-diagrams/train-states-edit-diagram.xml](https://github.com/team-exception-handlers/TransitSync/blob/main/state-diagrams/train-states-edit-diagram.xml) (paste it into draw.io under Extras > Edit Diagram)
+
+Drawn from `simulator/trains/train_component.py`.
+
+- The dwell is the time a train stays at a platform with its doors open. When it ends, `DepartureDue` asks the strategy for a hold, and the operating rules can only shorten or refuse it. A hold longer than 0 s keeps the train in Held until `HoldEnd`.
+- A train with no hold can still be kept at the platform by a line suspension or by the minimum gap of 90 s after the previous departure from the same platform (the `TrainComponent` default). `DepartureClearance` checks both again.
+- Boarding continues in Dwelling, Held and Waiting to leave, so the counts on `TrainDeparture` include everyone who boarded during a hold.
+- At the last stop of a trip with a return trip left, the train frees the platform without a departure. Layover slack (spare time built into the timetable at the terminus) absorbs part of its delay before the next trip starts.
+
+### Transferring passenger
+
+![UML state diagram of a transferring passenger in the simulator](https://raw.githubusercontent.com/team-exception-handlers/TransitSync/main/state-diagrams/passenger-states.png)
+
+Editable draw.io XML: [state-diagrams/passenger-states-edit-diagram.xml](https://github.com/team-exception-handlers/TransitSync/blob/main/state-diagrams/passenger-states-edit-diagram.xml) (paste it into draw.io under Extras > Edit Diagram)
+
+Drawn from `simulator/passengers/` (`PassengerState`, `TransferComponent` and `PlatformQueue`).
+
+- A transfer group is created when the feeder train (the train the passengers transfer from) arrives, and each passenger gets a sampled walking time. `CREATED` only lasts for that instant, so it is not drawn.
+- `CorridorArrival` puts the passenger in the corridor queue, which limits how many people per minute reach the platform. `PassengerArrival` fires when they reach it.
+- A missed connection is recorded once, either because the train had already left or because the passenger was left behind at departure. The passenger stays in the queue for the next train in both cases.
+
+AI acknowledgement: diagrams drafted with Claude and checked against the simulator code.
+
 ## Architecture changes
 
 The station view currently uses the browser's Canvas 2D API, rather than the originally proposed PixiJS/WebGL renderer. `StationCanvas` draws platforms, corridors, trains and sampled passenger markers from deterministic playback snapshots. `fitLayout` preserves the map's aspect ratio; a `ResizeObserver` tracks the available view size, and device-pixel-ratio scaling keeps the canvas sharp. Passenger markers are capped at 60 per selected connection, with the true count displayed alongside the sample. A passenger the user selects by clicking is always added to that sample and drawn with a ring, so following someone never makes their marker disappear ([#237](https://github.com/team-exception-handlers/TransitSync/issues/237)). PixiJS is not a current frontend dependency; a future renderer change would require a separate decision.
@@ -527,5 +558,6 @@ The station view currently uses the browser's Canvas 2D API, rather than the ori
 | 2026-10-17 | Sequence diagram: `ScheduledDepartureEvent` is now the `DepartureDue` event; a hold schedules `TrainDeparture` later instead of rescheduling it, the decision is recorded as a `Hold` event, and a departure is always an event, even with no hold | Matches the implemented event types. The hold must be decided when the dwell ends, not at arrival, because prediction error depends on how far ahead the strategy looks (Mathematical Foundations section 7) and Metro dwell depends on who boards during the dwell (section 4) | [#96](https://github.com/Gur-Lal/TransitSync/issues/96) |
 | 2026-10-17 | Event schema version 2: new `HoldEnd` event, processed after `Hold` and before `TrainDeparture` in the tie order. A held train schedules `HoldEnd` at the end of the hold, and the `TrainDeparture` is only created when `HoldEnd` is handled. The scheduler now rejects a `TrainDeparture` that is not at the current time | A departure created at the hold decision would carry boarding (B), alighting (A) and onboard load (L) counts taken before the hold, so anyone boarding during the hold would be missing from the cost of holding. Creating the record when the train actually leaves keeps the counts final | [#102](https://github.com/team-exception-handlers/TransitSync/pull/102) (review), [#96](https://github.com/Gur-Lal/TransitSync/issues/96) |
 | 2026-11-07 | Prediction error moved out of the Observation Builder into a separate Prediction Error Model between the builder and the strategy (high-level, class and sequence diagrams). The strategy receives an estimated copy of the snapshot, the Constraint Enforcer checks holds against the true one, and `ObservationSnapshot.applyHorizonError()` is removed because the snapshot is immutable. Prediction errors draw from their own `prediction_errors` stream | Safety rules belong to the simulator, so holds must be checked against what is actually happening, not against the strategy's estimates. A separate step also keeps all randomness out of the builder and lets the error model be tested on its own (Mathematical Foundations section 7) | [#39](https://github.com/team-exception-handlers/TransitSync/issues/39), [#187](https://github.com/team-exception-handlers/TransitSync/pull/187) |
+| 2026-11-22 | New state diagrams for a train and a transferring passenger, with the images and editable draw.io XML in [`state-diagrams/`](https://github.com/team-exception-handlers/TransitSync/tree/main/state-diagrams) | The sequence diagram shows one hold decision. The state diagrams show the full life of a train (dwell, hold, minimum gap, suspension, turnaround) and of a transferring passenger (walk, corridor queue, missed connection, boarding) | [`state-diagrams/`](https://github.com/team-exception-handlers/TransitSync/tree/main/state-diagrams) |
 
 For existing diagrams, describe only what changed rather than repeating the entire architecture description.

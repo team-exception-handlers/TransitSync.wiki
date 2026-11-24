@@ -83,4 +83,4 @@ Terms used below:
 - **Licence:** MIT, compatible with the project
 - **Dev only:** run by `npm run gen:api` against a running API; never installed in the Docker image
 
-**Added in:** PR for the #267 follow-up (link once opened)
+**Added in:** [#423](https://github.com/team-exception-handlers/TransitSync/pull/423)

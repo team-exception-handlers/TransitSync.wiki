@@ -63,3 +63,24 @@ Terms used below:
 - **Dev only:** never installed in the Docker image
 
 **Added in:** [#352](https://github.com/team-exception-handlers/TransitSync/pull/352)
+
+### TypeScript types from the API's OpenAPI schema: chose openapi-typescript 7.13.0
+
+| Option | Pros | Cons | Licence | Maintained (last release) | Fit for TransitSync |
+|---|---|---|---|---|---|
+| openapi-typescript | Types only (one `.d.ts`-style file, no runtime code in the bundle). Reads FastAPI's `/openapi.json` directly. Named in the spike plan for #267 | No client or runtime validation; the hand-written validators stay | MIT | Yes (7.13.0, 2026-02-11) | Good. Adds compile-time checks without changing how requests are sent |
+| @hey-api/openapi-ts | Generates types plus a typed fetch client and optional Zod schemas | Still 0.x, so breaking changes between minor versions. Replacing `simulation-api.ts` with its client is a much bigger change | MIT | Yes (0.99.0, 2026-09-30) | Possible later, too large for this task |
+| orval | Types plus clients for fetch, axios or React Query, and mocks | Heavy, many options; built around React Query hooks, which the project does not use (Zustand stores call the API) | MIT | Yes (8.49.0, 2026-11-22) | Poor. Most features unused |
+| Hand-written types (current) | No new dependency | Two copies of the contract; the 500 error from missing connection-protection fields (see #267) was only caught at run time | n/a | n/a | The problem #267 describes |
+
+**Decision:** openapi-typescript 7.13.0, exact pin, `devDependencies` in `web/package.json`.
+
+**Rationale:**
+- **Size:** types only, nothing added to the production bundle
+- **Determinism:** the same schema always gives the same file, so the generated file can be committed and reviewed
+- **TypeScript support:** works with TypeScript 5.9; run with `--default-non-nullable false` so fields with server defaults stay optional in request types
+- **Release age:** 7.13.0 had been public for over nine months
+- **Licence:** MIT, compatible with the project
+- **Dev only:** run by `npm run gen:api` against a running API; never installed in the Docker image
+
+**Added in:** PR for the #267 follow-up (link once opened)

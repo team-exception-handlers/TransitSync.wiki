@@ -51,3 +51,23 @@ This page lists every named design pattern used in TransitSync code, where it is
 - **Introduced by:** [#166](https://github.com/team-exception-handlers/TransitSync/pull/166) (under review)
 
 AI contribution for the station-playback documentation: 50% or more AI-generated
+
+## Scenario parameters
+
+### Lookup table: parameter ranges (`PARAMETER_RANGES`)
+
+- **Where:** [`simulator/scenario_parameters.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/simulator/scenario_parameters.py), constant `PARAMETER_RANGES`, read by `parse_scenario_parameters` and by `_parameter_field` in [`api/simulation_run.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/api/simulation_run.py)
+- **Problem:** transfer volume, train frequency, onboard load, walking time and maximum hold need one valid range each, checked the same way in scenario files, presets and the run endpoint ([#258](https://github.com/team-exception-handlers/TransitSync/issues/258), [#256](https://github.com/team-exception-handlers/TransitSync/issues/256))
+- **How it is applied:** one table maps each parameter name to its minimum, maximum and step. The scenario loader checks values against it and names the field in its error; the Pydantic request model builds its `ge`, `le` and `multiple_of` limits from the same rows. The web sliders copy the numbers, and a pytest reads `web/src/lib/run-settings.ts` and fails if they drift
+- **Why this pattern:** writing the limits inline in each validator would repeat every number in three places (loader, request model, front end), which is how the old `max_hold_time` limits ended up copied by hand. A table also lets the drift test loop over every parameter
+- **Added in:** PR for #258 (link once opened)
+
+### Prototype: re-timed connecting line (`retime_line`)
+
+- **Where:** [`simulator/trains/frequency.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/simulator/trains/frequency.py), function `retime_line`
+- **Problem:** a user-chosen train frequency must give the connecting platform an exact headway, even when that needs more or fewer trains than the GTFS timetable has in the hour ([#259](https://github.com/team-exception-handlers/TransitSync/issues/259))
+- **How it is applied:** the first train to leave the connecting platform is the prototype. Copy k is that train with every stop moved k headways later, keeping its capacity, line, run times and onboard load, with the ID `<id>:h<k>`
+- **Why this pattern:** shifting the existing trips cannot add trains for a shorter headway, and building trains from scratch would need run times the network file does not give separately. Copying one real trip keeps its run times and only changes the spacing
+- **Added in:** PR for #259 (link once opened)
+
+AI contribution for the scenario-parameter documentation: 50% or more AI-generated

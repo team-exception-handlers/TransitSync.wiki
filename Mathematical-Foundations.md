@@ -63,6 +63,10 @@
 | Slack | Spare time in the schedule that absorbs lateness. At the terminus this is the layover |
 | Connection window | The time between the REM train arriving and the Metro's scheduled departure. This is the time passengers have to make the connection with no hold |
 | Knock-on delay | Delay passed from one train to the trains behind it |
+| Minimum gap | The shortest safe time between two trains leaving the same platform |
+| Dispatch suspension | A period when trains on a line may not leave their first stop |
+| Mandatory wait | Time a train must stay at the platform even with no hold, because of the minimum gap or a dispatch suspension |
+| Extra delay | How much later a hold makes a train leave, compared with leaving with no hold |
  
 **Math terms**
  
@@ -133,6 +137,24 @@ $$\text{Hold if } \text{Benefit}(h) > \text{Cost}(h)$$
 | $w$ | weighting of waiting time against onboard time |
 
 The weighting $w$ is needed because waiting on a platform and sitting on a train are not experienced equally, even when they last the same amount of time. Waiting is generally worse, so the two are weighted differently. The ratio comes from the rider survey.
+
+### Measuring a hold against the no-hold departure
+
+A train can be kept at the platform even when nobody decides to hold it. This is a *mandatory wait*: a dispatch suspension (a period when trains may not leave their first stop) or the minimum gap (the shortest safe time between two departures from the same platform, $h_{\min}$ in section 6). A hold should only get credit, and only be charged, for the time it adds on top of that wait.
+
+| Symbol | Meaning |
+|---|---|
+| $\text{departure}(0)$ | when the train would leave with no hold, after any mandatory wait. This is $\text{departure}_i$ from section 6, also delayed by any dispatch suspension |
+| $\text{departure}(h)$ | when the train would leave after a hold of $h$ seconds, after any mandatory wait |
+| $\Delta(h) = \text{departure}(h) - \text{departure}(0)$ | extra delay: how much later the hold makes the train leave |
+
+$$\text{Benefit}(h) = N(h) \cdot H \cdot w_{\text{wait}}$$
+
+$$\text{Cost}(h) = L \cdot \Delta(h) \cdot w_{\text{onboard}} + \text{downstream cost}$$
+
+$N(h)$ counts only passengers who reach the platform after $\text{departure}(0)$ and by $\text{departure}(h)$ (section 2). With no mandatory wait, $\Delta(h) = h$ and these are the formulas above.
+
+Example: a train is ready at 100 s, but the minimum gap stops it from leaving before 140 s, so $\text{departure}(0) = 140$ s. A 60 s hold makes it leave at 160 s, so $\Delta(60) = 20$ s. If those 20 s let 10 more passengers connect instead of waiting 300 s, the benefit is $10 \times 300 = 3{,}000$ passenger-seconds. With 100 passengers on board and equal weights, the cost is $100 \times 20 = 2{,}000$ passenger-seconds, so the hold nets 1,000.
 
 ### Why we use it
 
@@ -213,7 +235,11 @@ $$N(h) = M \cdot \left[F(h + s) - F(s)\right]$$
 | $h$ | hold duration under consideration |
 | $s$ | connection window: time between the arriving train and the connecting train's scheduled departure, in either direction (REM to Metro, or Metro to REM) |
 
-Example: $M = 60$, $s = 90$ s, $F(90) = 0.45$ and $F(120) = 0.70$. Without a hold, $60 \times 0.45 = 27$ passengers make it. Holding $h = 30$ s adds $60 \times (0.70 - 0.45) = 15$.
+When the train has a mandatory wait, the window is measured to the no-hold departure and $h$ is replaced by the extra delay $\Delta(h)$ (section 1):
+
+$$N(h) = M \cdot \left[F(s_0 + \Delta(h)) - F(s_0)\right]$$
+
+where $s_0$ is the time from the feeder train's arrival to $\text{departure}(0)$. Passengers who reach the platform during the mandatory wait would connect anyway, so they are not counted.
 
 ### Where the values come from
 
@@ -734,7 +760,7 @@ $$
 h^*=\arg\max_h J(h)
 $$
 
-The simulator enforces a maximum hold, so an impractical duration cannot be applied.
+Candidates are requested hold lengths counted from when the train is ready, and each one is scored with its extra delay $\Delta(h)$ (section 1). The simulator enforces a maximum hold on the requested length, so an impractical duration cannot be applied. A mandatory wait therefore uses part of the maximum hold.
 
 ### Rolling-horizon optimization
 

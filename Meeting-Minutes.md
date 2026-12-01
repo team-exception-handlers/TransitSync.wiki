@@ -140,3 +140,76 @@ No meeting because of midterms. Instead:
 - [ ] Decide how to support other stations. Samuel suggested a small map drawer in place of next sprint's field data collection; Priyesh suggested importing maps from a standard format. For Iteration 5 the team keeps the existing issues (Priyesh, Nov 16).
 - [x] Use the stakeholder feedback in the Release 1 presentation (Amanda)
 - [ ] Follow up with the government contact
+
+## 2026-11-15: Release 1 presentation recording
+
+**Format:** Zoom, 7:00 p.m. (recorded)
+**Attendance:** Samuel, Priyesh, Amanda
+**Note taker:** Recording (shared by Samuel)
+
+### Notes
+- Recorded the Release 1 presentation live together instead of merging separate recordings, to keep the timing right. Priyesh's demo video plays during the demo part.
+- The first Zoom link stopped working partway through, so the call restarted on a new link. The recording finished close to the time limit.
+- The recording was shared in the 490 channel the same night.
+
+### Action items
+- [x] Samuel to add the demo and presentation links to the README (PRs #347 and #348, Nov 17)
+
+## 2026-11-16: Iteration 5 plan (no meeting)
+
+No meeting. Instead, in the team chat:
+- Priyesh posted the Iteration 5 plan and dependency graph (due Dec 1). It is a bigger push before exam season, and everyone was preassigned a coding block based on their [LLL] issue.
+- The stakeholder feedback from Nov 13 will be looked at later. For this iteration the team sticks with the existing issues.
+- Christopher's two late PRs (#341, #342) were moved into Iteration 5.
+- Priyesh asked everyone (Nov 15) to add one or two cards to the Sprint 2 to 4 retrospective boards, since only Samuel had been adding to them.
+
+### Action items
+- [x] Merge PRs #341 to #344 (merged Nov 17)
+- [ ] Everyone adds cards to the retrospective boards (the Iteration 5 board is still mostly one person)
+
+## 2026-11-17: Release 1 wrap-up (no meeting)
+
+No meeting. Samuel posted the remaining Release 1 checklist in the team chat and the team worked through it during the day:
+- Every member needs an [LLL] issue on the Release 1 milestone. Christopher added #388 and #389, and Derek added #395 that night.
+- Add the missing git tags and publish the Release 1 GitHub release with the summary, velocity, contractor estimate, retrospective and per-person breakdown, then point the README's release notes link to it.
+- Reminder: each iteration's rows can only list work merged or written within that iteration, since the TAs check dates against the deadlines.
+- Samuel asked whether AI disclosures need a prompt link, as in the course outline's example. Not decided.
+
+### Action items
+- [x] Christopher and Derek create their [LLL] issues
+- [x] Samuel to publish Release 1 and set the release tag (Nov 17)
+- [ ] Decide whether AI disclosures need prompt links
+
+## 2026-11-22: Iteration 5 check-in (in chat)
+
+**Format:** Discord group chat, 8:00 p.m.
+**Attendance:** Priyesh, Amanda, Samuel
+
+### Notes
+- Priyesh checked that everyone's Iteration 5 tasks are doable by Dec 1. Amanda can do the tasks that aren't blocked by block 9 first; Samuel planned his for Tuesday.
+- Documentation and setup sign-ups go in the "SOEN490 Stuff to Do" sheet, and the Iteration 5 doc stays the coding task breakdown. Samuel updated the S5 tab.
+- About 128 issues are left, plus about 27 more to add. At this pace the project should be done by the end of February.
+- Agreed to add the grilling skill Samuel shared on Nov 20, and to make a project handbook during the code cleanup after this iteration so everyone understands the code.
+- CI takes over 15 minutes. Priyesh will look at speeding it up.
+
+### Action items
+- [x] Samuel to add the grilling skill and AGENTS.md (PR #417, Nov 23)
+- [ ] Write the project handbook during the cleanup
+- [ ] Speed up CI
+
+## 2026-11-30: Release 1 grade and next iteration (in chat)
+
+**Format:** Discord, team chat
+**Attendance:** Priyesh, Gur, Mustafa, Derek, Lucas, Samuel; others not recorded
+
+### Notes
+- Release 1 grade: 68.28/85 (80%). Almost all the lost marks were for documentation we didn't write, not for the code. For Release 2 we address all the feedback and go through the grading checklist for documentation alongside the code.
+- The professor's repository access was changed from read to write, and Priyesh replied to his email.
+- Priyesh posted a poll on who is available for the next iteration (due Dec 15). It will be less code heavy, and each person's tasks won't depend on anyone else's.
+- Unfinished Iteration 5 tasks can carry over to the next iteration. Derek and Lucas have tasks to carry over. Mustafa can help with code after Dec 10.
+- Christopher's eight PRs from Nov 29 (#434, #440 to #446) need reviews. Amanda is reviewing them, and Priyesh will address the comments before they are merged.
+
+### Action items
+- [ ] Everyone votes in the availability poll
+- [ ] Review and merge PRs #434 and #440 to #446
+- [ ] Go through the Release 1 feedback and give each documentation item an owner

@@ -3,6 +3,7 @@
 - [Sprint 2](#sprint-2)
 - [Sprint 3](#sprint-3)
 - [Sprint 4](#sprint-4)
+- [Sprint 5](#sprint-5)
 ---
 
 ## Sprint 1
@@ -354,3 +355,101 @@ No GitHub release has been created for Release 1 yet. The table below covers the
 The chart counts the 43 Iteration 4 issues on the project board. It starts at 41 because #45 and #50 were closed before the sprint began. Progress followed the planned line until November 10. It stayed flat until November 14, then dropped as the documentation work closed from November 15 to 17. Of the 8 issues still open, 7 are [LLL] issues and one is the disruption configuration task (#25).
 
 <img width="640" height="480" alt="image" src="https://github.com/user-attachments/assets/d236fcdb-aebc-4fbb-9de8-c5644210d2a9" />
+
+## Sprint 5
+
+**Due:** December 1, 2026
+
+### Overall summary
+
+Sprint 5 started Release 2 by building the comparison, parameter and results features on top of the Release 1 simulator. The app now has sidebar navigation between five views (Station view, Compare, Results, Scenario setup and Sources). The Compare view runs a holding and a no-holding simulation with the same seed side by side with synchronized controls, lets the user click a passenger and follow them in both runs, and shows connections made and time saved and lost under each panel. On the back end, each run now keeps one outcome record per passenger, passengers are matched across paired runs and split into better off, worse off and unaffected, and a cached run results endpoint returns the connection metrics. Scenario setup has controls for transfer volume, train frequency, onboard load, walking time and maximum hold, with validation and time-of-day presets, and the request and response types are generated from the API schema. The Results view has a passenger delay over time chart with hold markers, and disruptions can now be picked from presets. Every parameter shows where its value comes from and how reliable it is, and a Sources screen lists them all. We also added the post-run rule check to the Operating rules panel, mandatory clearance waits in connection protection, keyed random draws so paired runs share their random values, and opt-in performance tests.
+
+### Velocity and contractor estimate
+
+**Did we accomplish what we planned?** Partly. The [Iteration 5 milestone](https://github.com/team-exception-handlers/TransitSync/milestone/5) has 71 task issues (115.5 estimated hours) and one story. 48 of the tasks (73 h, 63% of the hours) are closed: 46 during this sprint and 2 (#89, #192) before it began. 25 pull requests were merged between November 18 and 28. US-6.4 (#286, 5 story points) was closed. Every task of US-1.5 (#7), US-2.4 (#34), US-4.1 (#230), US-4.2 (#231), US-5.1 (#249), US-5.2 (#250) and US-7.1 (#309) is now closed, 42 story points, but those stories stay open until their demo steps are checked.
+
+**What slipped?**
+- The US-4.3 and US-6.3 tasks #242 to #247 and #285 are still open even though their code is on `main`. PR #419 was stacked on #418 and merged into its branch, so its "Closes" lines never ran. This is the same problem as #172 and #173 in Sprint 4.
+- Thirteen planned tasks were never put on the milestone, so they are not in the numbers above or the burndown chart: the US-6.1 statistics panel and formatting (#270, #271), the US-6.2 chart, statistics and endpoint (#275 to #280), and the US-6.3 and US-6.5 front end (#282, #283, #293 to #295). All are still open. The dual-series chart PR (#447) was opened on November 30.
+- The results by time of day (US-6.6, #299 to #302) and connection time distribution (US-6.5, #296, #297) tasks have no pull requests yet.
+- The export (US-6.7) and replication work came in as eight PRs on November 28 and 29 (#434 and #440 to #446), several stacked on each other, and none are merged yet.
+- Performance: the performance tests (#411) and two speed-ups for #412 (#420, #421) were merged. Three more speed-up PRs (#427, #429, #430) are open, so #412 to #414 stay open.
+- US-1.4 (#6) is still open. Its two remaining tasks, using the dwell model in the simulator (#393) and making full trains visible (#394), were never assigned.
+- The one-hop constraint bug (#399) is still open.
+
+**Was anything done early?** The delay over time chart (US-6.4) was finished on November 21, the first Release 2 story to close. The disruption presets (#25), which slipped from Release 1, were finished with it. The whole Sources screen was done by November 23, including the back-end tasks #322 to #324. Ria also wrote the Epic 8 and Epic 9 issues (#448 to #455) for the next iteration.
+
+**Contractor estimate:** about 118 hours at a junior contractor rate of $50/h CAD, for a total of **$5,900**. Task rows come from the estimates on each closed task issue. The other rows are estimated per task because time was not tracked this sprint.
+
+| Area | Est. hours | Cost |
+|---|---:|---:|
+| Comparison and results tasks (side-by-side runs, following a passenger, passenger matching and split, outcome records, metrics, results endpoint, delay chart) | 32 | $1,600 |
+| Scenario parameters and time-of-day presets | 13 | $650 |
+| Sources and confidence labels (provenance endpoint and badges, Sources screen) | 11 | $550 |
+| Decision engine tasks (rule check in the run response, clearance waits) | 5 | $250 |
+| Sidebar views and performance tests | 4 | $200 |
+| Work outside the milestone estimates (passenger selection, disruption presets, sources back end, keyed random draws, disruption timing fix, decision audit streaming) | 12 | $600 |
+| Work in open PRs (export, replications, dual-series chart, speed-ups) | 18 | $900 |
+| Code review (25 merged PRs) | 10 | $500 |
+| Planning (Iteration 5 plan and dependency graph, Epic 8 and 9 issues) | 5 | $250 |
+| Documentation and tooling (Sprint 5 wiki section, retrospective, meeting minutes, AGENTS.md and grilling skill, wiki edit log) | 8 | $400 |
+| **Total** | **118** | **$5,900** |
+
+### Retrospective
+
+Full board: [Iteration 5 retrospective](https://www.reetro.app/board/6ad0d8404566b2826f90636c/6b0eee9b144daceb69fc4824)
+
+**What went well?**
+- Reviews were fast. 25 PRs were merged between November 18 and 28, and most were reviewed within a day.
+- The iteration doc and dependency graph were posted the night the iteration started, and checking availability before exam season kept most people's tasks independent.
+- Every PR had an AI_USAGE row, and big PRs got a second reviewer.
+- SonarQube issues were fixed for real (hash-locked dependencies, non-root nginx, front-end coverage) instead of being marked safe.
+- We spent time understanding the code we generate: the cleanup, the project handbook and AGENTS.md.
+
+**What went wrong?**
+- Release 1 came back at 80%, and almost all the lost marks were for documentation we didn't write, not for the code. We made the same mistake in SOEN 390.
+- Eight stacked PRs went up on November 29 and still aren't merged, and deep stacks left a teammate waiting for a chain to merge. "Avoid large stacked PRs" was already an improvement in Iteration 4.
+- Some tasks depended on people who hadn't started yet.
+- The plan's "Person 7" and "Person 9" numbering changed between iterations, which caused confusion, and some people picked up tasks that weren't theirs.
+- Release cleanup ([LLL] issues, tags, release notes) was left for the deadline night.
+- One PR got a long list of review comments that a self-review would have caught.
+- Some decisions were made in DMs, CI runs take over 15 minutes, and the retrospective board was still filled in mostly by one person.
+
+**What improvements will we make?**
+- Go through the grading checklist on day 1 and give each documentation item an owner.
+- Open PRs at least 3 to 4 days before the deadline, and keep them small, one story at a time, instead of one PR closing five issues.
+- Assign issues to people by name on GitHub when the iteration starts.
+- Run the grilling skill or a Claude review on our own branch before asking for reviews.
+- Turn the stakeholder meeting notes into issues.
+- Make decisions in the team channel or the issue so everyone sees them.
+- Look at caching or splitting the CI jobs.
+- Everyone adds cards to the retrospective board.
+
+### Refactoring Summary
+| Refactoring Type | Commit | Reason |
+|---|---|---|
+| Extract Function | [Commit](https://github.com/team-exception-handlers/TransitSync/commit/227872fd24f8037a92476727e8bef8d3a12a5693) | Releasing a departure and working out when a held train would have left without the hold both repeated the same dispatch and minimum-gap timing. Adding clearance waits (#206) would have meant changing it in two places. The timing is now one `departure_timing_s` function that both call, with hand-calculated test cases. |
+| Extract Function / Introduce Value Object | [Commit](https://github.com/team-exception-handlers/TransitSync/commit/833d71d87ef5c5c0e5d1d67d8d22937b9bcae008) | The post-run rule check was one loop that checked holds and train gaps inline and could only raise an error with a list of strings, so the run response had nothing to show (#400). Each check is now a small function that returns a `RuleViolation` record (rule, time, train or platform, message), so the violations can be returned with the run and shown in the Operating rules panel. |
+| Extract Function / Split Test | [Commit](https://github.com/team-exception-handlers/TransitSync/commit/a65451a8d1be102a3693ee43811e7e69c130b303) | One test looped over two strategies and checked the results payload, cache reuse and cache eviction together, so a failure didn't say which behaviour broke. It is now three tests (one parametrized by strategy), with shared helpers for creating a run and failing if the cache reruns the simulation. |
+
+### Breakdown by individual
+
+No GitHub release has been created for Iteration 5. The table below covers the pull requests opened or merged for the [Iteration 5 milestone](https://github.com/team-exception-handlers/TransitSync/milestone/5), plus documentation and planning.
+
+| Member | Contribution | Issues and PRs |
+|---|---|---|
+| Priyesh | Returned the post-run rule check with each run and showed it in the Operating rules panel. Built passenger selection, keyed random draws so paired runs share their random values (his [LLL] deep dive for #191), the Sources screen, passenger matching across paired runs with the better off, worse off and unaffected split, the comparison scores under both Compare panels, and following a passenger in both panels. | #192, #237 to #240, #242 to #247, #284, #285, #319 to #321, #400, PR #397, PR #401, PR #406, PR #415, PR #418, PR #419, PR #432 |
+| Darcy | Added sidebar navigation between the five Release 2 views and the side-by-side Compare view, with paired holding and no-holding runs and synchronized controls (US-4.1). | #408, #233 to #236, PR #409 |
+| Amanda | Added mandatory clearance waits to connection protection (her [LLL] deep dive for #340), and opened the dual-series chart PR for US-6.2. | #206, #275, PR #433, PR #447 |
+| Ria | Finished her [LLL] runtime verification of the operating rules on run event logs, the parameter provenance and confidence levels endpoint, and the provenance badges across the app (US-7.1). Wrote the Epic 8 and Epic 9 issues for the next iteration. | #195, #310 to #317, #448 to #455, PR #396, PR #398, PR #402 |
+| Lucas | No pull requests this sprint. His block 8 tasks (US-6.5 and the US-6.3 front end) are still open. | #282, #283, #293 to #297 |
+| Derek | Added opt-in performance tests for the targets on the Performance page, and streamed decision audits and bound keyed prediction draws to cut run cost. Opened three more speed-up PRs for the Coordinated strategy and run playback. | #411 to #414, PR #416, PR #420, PR #421, PR #427, PR #429, PR #430 |
+| Oussama | No pull requests this sprint. His block 10 tasks (US-6.6) are still open. | #299 to #302 |
+| Chris | Opened eight PRs on November 28 and 29 for paired replications and confidence intervals, the required replication count, the Results export control, PNG and CSV export, export data in the run results endpoint, and a test for the parameter sources. None are merged yet. | #304 to #307, #318, #436 to #439, PR #434, PR #440 to PR #446 |
+| Mustafa | Built one connection outcome record per passenger, the connection metrics computed from them, and the cached run results endpoint, then split the results tests by behaviour. | #241, #272, #273, PR #405, PR #407, PR #410 |
+| Gur | Built the passenger delay over time chart with hold markers and hover readout, and the disruption presets with their time and magnitude (US-6.4). Then fixed the disruption timing and showed holds on the delay chart. | #25, #286 to #291, PR #403, PR #426 |
+| Samuel | Built scenario parameters and time-of-day presets end to end (US-5.1, US-5.2): the scenario config, applying them to API runs, TypeScript types generated from the API schema (his [LLL] deep dive for #267), the parameter controls with validation and the preset picker. Added the grilling skill and AGENTS.md, the wiki edit log workflow and the release note links in the README. Logged the stakeholder feedback as issues, and wrote the Sprint 5 wiki section, retrospective and meeting minutes. | #251 to #265, #366 to #377, #456 to #462, PR #387, PR #390, PR #392, PR #417, PR #422 to PR #425 |
+
+The chart counts the 79 issues on the Iteration 5 milestone, including the 7 documentation issues for this section and the meeting minutes (#456 to #462). It starts at 77 because #89 and #192 were closed before the sprint began. Only three issues closed in the first four days, while the Iteration 4 PRs (#341 to #344) were merged. Most of the drop came from November 21 to 23 (outcome records, metrics, the delay chart, sources and the rule check) and on November 26 (parameters, presets and passenger matching). It stayed flat from November 28 until the documentation closed on December 1. Of the 24 issues still open, 7 are finished but were never closed (#242 to #247 and #285, see What slipped), 10 are export, time-of-day and distribution tasks (#296, #297, #299 to #302, #304 to #307), 3 are the performance tasks (#412 to #414), 2 are the US-1.4 tasks (#393, #394), and the rest are the one-hop bug (#399) and US-7.2 (#318).
+
+<img width="640" height="480" alt="Iteration 5 burndown chart" src="https://github.com/user-attachments/assets/9803e362-5993-4d8e-8e89-6d228fe6f8ce" />

@@ -33,6 +33,70 @@ Terms used below:
 
 **Added in:** [#351](https://github.com/team-exception-handlers/TransitSync/pull/351)
 
+
+### Data visualization library: chose Recharts 3.11.0
+
+**Need:** TransitSync needs charts to present passenger delay over time and compare the outcomes of holding and not holding trains. The charts must integrate with React, display time-series data, provide axes and tooltips, and support markers for events such as train holds and operating-mode changes.
+
+| Option | Pros | Cons | Licence | Maintained (last release) | Fit for TransitSync |
+|---|---|---|---|---|---|
+| Recharts | React-based charting library with declarative components. Provides built-in axes, tooltips, lines, reference lines, and responsive containers. Integrates directly with React components | Less flexible than lower-level visualization libraries for highly customized rendering. Some chart-specific behaviour requires custom components | MIT | Yes (3.11.0 used by the project) | Good. Provides the chart components needed for the delay and comparison views without requiring custom SVG rendering |
+| D3.js | Powerful low-level visualization library with detailed control over SVG, Canvas, scales, and transitions. Suitable for highly customized visualizations | Requires more implementation code for axes, tooltips, legends, and chart interactions. Does not provide the same ready-made React chart components | ISC | Yes | Capable, but more complex than necessary for the current charts |
+| Chart.js | Provides ready-made charts, responsive rendering, axes, tooltips, and datasets. Has a relatively simple API | Its React integration requires an additional wrapper such as `react-chartjs-2`. Less directly aligned with the project's React component-based chart implementation | MIT | Yes | Viable, but Recharts provides a more direct React component model for the current requirements |
+
+**Decision:** Recharts, currently resolved to version 3.11.0.
+
+**Rationale:**
+- **React integration:** Recharts provides chart elements as React components, fitting the existing frontend architecture.
+- **Built-in components:** The project uses `LineChart`, `Line`, `XAxis`, `YAxis`, `Tooltip`, `ReferenceLine`, and `ResponsiveContainer`.
+- **Passenger delay visualization:** `DelayChart.tsx` displays average passenger delay over time, passenger counts, and markers for train holds and mode switches.
+- **Scenario comparison:** `ComparisonChart.tsx` compares transfer delay for holding and no-holding strategies using separate line series.
+- **Responsive layout:** `ResponsiveContainer` allows the charts to adapt to their available container size.
+- **Maintainability:** The team can implement the required charts without maintaining a separate custom SVG visualization system.
+
+## Simulation and numerical computation
+
+### Backend programming language: chose Python 3.12+
+
+**Need:** TransitSync requires a backend language for its discrete-event simulation engine, train and passenger modelling, operating-rule logic, and numerical prediction calculations. The language must support scientific computing while remaining understandable and maintainable for the team.
+
+| Option | Pros | Cons | Licence | Maintained (last release) | Fit for TransitSync |
+|---|---|---|---|---|---|
+| Python | Extensive scientific computing ecosystem, including NumPy and Numba. Readable syntax makes simulation logic and operating rules easier to implement and review. Integrates directly with FastAPI for the backend API | Some operations can be slower than compiled languages when implemented as ordinary Python loops. Performance-critical sections may require optimization | PSF License | Yes (3.12+ used by the project) | Good. Supports the simulation engine, numerical calculations, and API within one backend language |
+| Java | Statically typed, object-oriented language with strong performance, mature tooling, and concurrency support. Suitable for large simulation systems | More verbose than Python for mathematical and experimental code. Scientific computing workflow is less direct for this project's NumPy-based calculations | GPL-2.0 with Classpath Exception (OpenJDK) | Yes | Viable, but would require a different numerical computing stack and would not provide the same direct integration with the existing Python libraries |
+| C++ | Compiled language with high performance and fine-grained memory control. Suitable for computationally intensive simulation workloads | More complex memory management and development. Slower to develop and maintain for a project with frequently changing simulation rules and parameters | Varies by implementation; GCC uses GPL-3.0 with Runtime Library Exception | Yes | Potentially faster for low-level simulation kernels, but unnecessary for the current project and would increase implementation complexity |
+| JavaScript / TypeScript (Node.js) | Uses the same language family as the frontend, allowing shared types and potentially shared validation logic. Suitable for asynchronous APIs | Less direct access to the Python scientific computing ecosystem used by the project. Numerical simulation and compiled array operations would require a different set of libraries | MIT (Node.js) | Yes | Suitable for web applications, but Python provides a better fit for the project's numerical and scientific computing requirements |
+
+**Decision:** Python 3.12+.
+
+**Rationale:**
+- **Scientific computing:** NumPy provides array-based numerical operations, while Numba compiles selected numerical functions for faster execution.
+- **Simulation development:** Python's readable syntax makes it easier to implement and test train movements, passenger transfers, event scheduling, and operating rules.
+- **Backend integration:** FastAPI and Pydantic provide the API and input-validation layers without requiring a second backend language.
+- **Maintainability:** The team can develop and modify simulation logic without the additional complexity of a lower-level compiled language.
+- **Existing implementation:** The simulation engine and backend API are already implemented in Python, making a language change unnecessary.
+
+
+### Numerical compilation: chose Numba 0.68.1
+
+**Need:** The simulation performs numerical train-prediction calculations that can be repeated many times during a run. We need to improve the execution speed of these calculations without rewriting the simulation engine in a lower-level language or changing the numerical results.
+
+| Option | Pros | Cons | Licence | Maintained (last release) | Fit for TransitSync |
+|---|---|---|---|---|---|
+| Numba | Compiles supported Python numerical functions into machine code using LLVM. Works directly with NumPy arrays and allows selected functions to be optimized with minimal changes to their Python implementation | Compilation adds an initial startup cost. Only supported Python and NumPy operations can be compiled. Not every function benefits from JIT compilation | BSD-2-Clause | Yes (0.68.1 used by the project) | Good. Compiles the train prediction kernel while allowing the rest of the simulation to remain in Python |
+| Cython | Compiles Python-like code into C extensions. Offers more control over static types and low-level optimization | Requires additional type declarations and a compilation/build process. More code changes are needed compared with decorating an existing numerical function | Apache-2.0 | Yes | Could improve performance, but introduces more implementation and build complexity than currently needed |
+| Pure NumPy | Uses optimized numerical operations implemented in compiled code. Avoids an additional JIT compilation dependency | Array operations may not efficiently express every step of the prediction algorithm. Some calculations still require loops or intermediate arrays | BSD-3-Clause | Yes | Already used for numerical arrays, but does not replace the need to compile the repeated prediction loop |
+
+**Decision:** Numba 0.68.1, used alongside NumPy.
+
+**Rationale:**
+- **Targeted optimization:** Numba is applied to the `train_values` function in `simulator/control/compiled_prediction.py` using `@njit`.
+- **Limited code changes:** The prediction calculation remains expressed in Python rather than being rewritten in C or C++.
+- **NumPy integration:** The compiled function accepts and returns NumPy arrays, fitting the existing numerical workflow.
+- **Compilation overhead:** The Dockerfile calls `warmup()` during image creation to compile the kernel ahead of execution. If the deployed machine has different CPU features, Numba may need to compile it again at runtime.
+- **Scope:** Numba is used for the performance-sensitive prediction kernel rather than being applied to the entire simulation engine.
+
+
 ## Security
 
 ### Dependency vulnerability scanning: chose pip-audit 2.10.1 and npm audit

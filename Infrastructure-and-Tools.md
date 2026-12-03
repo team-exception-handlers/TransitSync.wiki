@@ -12,7 +12,7 @@
   </thead>
   <tbody>
     <tr>
-      <td rowspan="5"><strong>Simulation Engine & Math Logic (Backend)</strong></td>
+      <td rowspan="6"><strong>Simulation Engine & Math Logic (Backend)</strong></td>
       <td><strong>Python</strong></td>
       <td>Core backend language for the simulation engine, decision strategies, API, and data-extraction scripts</td>
       <td>Chosen over Java, C++, and JavaScript/TypeScript because the core work is numerical and simulation-heavy: Python integrates directly with NumPy and Numba, supports concise implementation of the event engine and decision strategies, and connects to FastAPI. Java offers strong performance but adds implementation overhead and has less direct fit with the Python numerical stack. C++ offers lower-level performance but increases development and maintenance complexity. JavaScript/TypeScript fits the browser UI, but is less suited to the numerical simulation core. The frontend remains React/TypeScript; Python is used for the backend and simulator.</td>
@@ -25,10 +25,16 @@
       <td><a href="https://docs.python.org/3/library/heapq.html">docs.python.org/3/library/heapq</a> (Python 3.12+)</td>
     </tr>
     <tr>
-      <td><strong>NumPy</strong> & <strong>SciPy</strong> <em>(SciPy planned)</em></td>
-      <td>Scientific computation, probability distributions, and parameter fitting</td>
-      <td>Essential for sampling right-skewed walking and dwell times (Lognormal/Gamma), Maximum Likelihood Estimation, and isolating random substreams for Common Random Numbers (CRN) variance reduction.</td>
-      <td><a href="https://scipy.org/">scipy.org</a> / <a href="https://numpy.org/">numpy.org</a></td>
+      <td><strong>NumPy</strong></td>
+      <td>Numerical computation, array operations, and random number generation</td>
+      <td>Provides numerical arrays and seeded random-number generation for simulation runs. Its SeedSequence and Generator APIs support independent random streams and Common Random Numbers (CRN) variance reduction.</td>
+      <td><a href="https://numpy.org/">numpy.org</a></td>
+    </tr>
+    <tr>
+      <td><strong>SciPy</strong> <em>(planned)</em></td>
+      <td>Scientific computing, probability distributions, and parameter fitting</td>
+      <td>Intended for future statistical analysis, including probability distribution fitting and Maximum Likelihood Estimation (MLE) for passenger walking and dwell-time models.</td>
+      <td><a href="https://scipy.org/">scipy.org</a></td>
     </tr>
     <tr>
       <td><strong>Numba</strong></td>
@@ -46,13 +52,13 @@
       <td rowspan="2"><strong>Backend API & Data Validation</strong></td>
       <td><strong>FastAPI</strong></td>
       <td>Backend REST API server</td>
-      <td>High-performance asynchronous framework in Python; handles scenario configuration, run execution triggers, and simulation result streaming with minimal latency.</td>
+      <td>Provides a Python framework for handling scenario configuration, simulation execution requests, and retrieval of simulation results through REST API endpoints. It also generates the API's OpenAPI schema.</td>
       <td><a href="https://fastapi.tiangolo.com/">fastapi.tiangolo.com</a> (v0.115+)</td>
     </tr>
     <tr>
       <td><strong>Pydantic</strong></td>
-      <td>Data validation, parameter clamping, and schema definition</td>
-      <td>Automatically validates simulation input parameters (e.g., maximum hold caps, headway ranges) and returns structured errors before simulation execution.</td>
+      <td>Data validation and schema definition</td>
+      <td>Defines typed request and response models and validates incoming simulation parameters before they are passed to the simulation engine. Invalid inputs produce structured validation errors.</td>
       <td><a href="https://docs.pydantic.dev/">docs.pydantic.dev</a> (v2.9+)</td>
     </tr>
     <tr>
@@ -116,7 +122,7 @@
       <td rowspan="4"><strong>Testing & Verification</strong></td>
       <td><strong>Pytest & Hypothesis</strong></td>
       <td>Backend unit and property-based testing framework</td>
-      <td>Hypothesis enables automated generation of edge-case scenarios to guarantee that safety limits (e.g., minimum headway gap, maximum hold length) are never breached.</td>
+      <td>Hypothesis generates edge-case inputs for property-based tests, helping verify that simulation rules and operating constraints, such as minimum headway gaps and maximum hold lengths, are respected.</td>
       <td><a href="https://docs.pytest.org/">pytest.org</a> / <a href="https://hypothesis.readthedocs.io/">hypothesis.readthedocs.io</a></td>
     </tr>
     <tr>
@@ -141,7 +147,7 @@
       <td rowspan="2"><strong>DevOps & CI/CD</strong></td>
       <td><strong>Docker & Docker Compose</strong></td>
       <td>Containerization and local environment orchestration</td>
-      <td>Packages the backend (simulation engine and API) and the frontend to guarantee consistent runtime environments and cross-platform seed determinism.</td>
+      <td>Packages the backend (simulation engine and API) and frontend into separate containers, providing consistent runtime environments and simplifying local development and testing.</td>
       <td><a href="https://www.docker.com/">docker.com</a> (v27+)</td>
     </tr>
     <tr>

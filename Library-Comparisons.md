@@ -33,6 +33,36 @@ Terms used below:
 
 **Added in:** [#351](https://github.com/team-exception-handlers/TransitSync/pull/351)
 
+## Security
+
+### Dependency vulnerability scanning: chose pip-audit 2.10.1 and npm audit
+
+**Need:** The Release 1 feedback found no dependency or security scanning in CI. We need a check that fails a pull request when a Python or npm package we install has a known vulnerability. It must read our hashed `requirements.lock`, run in GitHub Actions without an account or a secret, and be free for a public student project.
+
+Terms used below:
+- **Vulnerability advisory:** a public notice that some versions of a package have a security bug, usually naming the version that fixes it
+- **Advisory database:** a collection of advisories that a scanner checks our package versions against
+
+| Option | Pros | Cons | Licence | Maintained (last release) | Fit for TransitSync |
+|---|---|---|---|---|---|
+| pip-audit | Maintained under the Python Packaging Authority; created by Trail of Bits with support from Google. Reads requirements files, including hashed ones (`--require-hashes`, `--disable-pip`), so it audits `requirements.lock` exactly as the Docker image installs it. Uses the Python Packaging Advisory Database through PyPI, or OSV. No account needed | Python only, so the front end needs a second tool | Apache-2.0 | Yes (2.10.1, 2026-06-10) | Good. Pinned in `requirements-dev.txt` and installed with pip, like our other tools |
+| Safety | Long-standing Python scanner with its own curated database | Version 3 asks for an account login before it scans. The free plan "is limited to a single user and is not recommended for commercial purposes", and the full database needs a paid plan | MIT (the tool) | Yes (3.8.1, 2026-05-29) | Poor. A login in CI means a shared team secret, and the free data is limited |
+| OSV-Scanner | One Google tool for both Python (`requirements.txt`) and npm (`package-lock.json`), using the OSV database, with an official GitHub Action | A separate Go program for the team to install and learn, when npm already includes `npm audit` | Apache-2.0 | Yes (v2.7.1) | Works, but adds a tool where pip-audit and npm's built-in audit already cover the same files |
+
+For the front end, `npm audit` is part of npm, which the project already uses. `npm audit --package-lock-only` reads `web/package-lock.json` without installing anything, and `--audit-level=high` sets the lowest severity that fails the check. It adds no dependency.
+
+**Decision:** pip-audit 2.10.1 for Python, pinned in `requirements-dev.txt`, and `npm audit` for the front end. Both run in `.github/workflows/security.yml` on every pull request, every push to `main` and once a week. Dependabot (`.github/dependabot.yml`) opens the pull requests that update dependencies.
+
+**Rationale:**
+- **No account or secret:** both run on a public repository without a login; Safety would need one
+- **Hashed lock:** pip-audit checks `requirements.lock` with its hashes, so it audits exactly the packages in the Docker image
+- **No new tool for npm:** `npm audit` comes with npm
+- **Licence:** pip-audit is Apache-2.0, compatible with the project
+- **Dev only:** pip-audit is never installed in the Docker image
+- **First run:** pip-audit found no known vulnerabilities in either requirements file. npm audit found 10 in development tools (1 critical in `cross-spawn`, 9 moderate in ESLint, typescript-eslint and minimatch); all were fixed within our existing version ranges in the same pull request
+
+**Added in:** [#484](https://github.com/team-exception-handlers/TransitSync/pull/484)
+
 ## Build and deployment
 
 ### Locked Python dependencies for the Docker image: chose pip-tools 7.6.2

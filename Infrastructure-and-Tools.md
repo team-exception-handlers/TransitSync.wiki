@@ -21,13 +21,13 @@
     <tr>
       <td><strong>Python <code>heapq</code> (standard library)</strong></td>
       <td>Event queue and simulation clock for the discrete-event engine</td>
-      <td>A small queue owned by the team gives a fixed, documented tie order and byte-identical replays, which are the core of US-1.1. SimPy was considered; its process-based model would need extra wrapping to control tie order and the event record format.</td>
+      <td>A small queue owned by the team provides explicit control over event ordering and a fixed, documented tie-breaking rule. Combined with deterministic random streams, this supports reproducible, byte-identical simulation replays, as required by US-1.1. SimPy was considered; its process-based model would need extra wrapping to control tie order and the event record format.</td>
       <td><a href="https://docs.python.org/3/library/heapq.html">docs.python.org/3/library/heapq</a> (Python 3.12+)</td>
     </tr>
     <tr>
       <td><strong>NumPy</strong></td>
       <td>Numerical computation, array operations, and random number generation</td>
-      <td>Provides numerical arrays and seeded random-number generation for simulation runs. Its SeedSequence and Generator APIs support independent random streams and Common Random Numbers (CRN) variance reduction.</td>
+      <td>Provides numerical arrays and seeded random-number generation for simulation runs. Its SeedSequence and Generator APIs support independent, reproducible random streams, which can be paired across scenarios to implement Common Random Numbers (CRN) variance reduction.</td>
       <td><a href="https://numpy.org/">numpy.org</a></td>
     </tr>
     <tr>
@@ -45,7 +45,7 @@
     <tr>
       <td><strong>Pandas</strong> <em>(planned)</em></td>
       <td>Tabular data manipulation, time bucketing, and metric aggregation</td>
-      <td>Efficiently groups passenger records into time buckets, computes median/95th percentiles, and handles helped-versus-harmed group classifications.</td>
+      <td>Intended for future post-run analysis. It will support grouping passenger records into time buckets, calculating median and 95th-percentile metrics, and classifying helped-versus-harmed passenger groups.</td>
       <td><a href="https://pandas.pydata.org/">pandas.pydata.org</a> (v2.2+)</td>
     </tr>
     <tr>

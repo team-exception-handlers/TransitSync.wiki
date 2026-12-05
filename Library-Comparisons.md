@@ -158,6 +158,8 @@ Terms used below:
 
 **Added in:** [#352](https://github.com/team-exception-handlers/TransitSync/pull/352)
 
+**Follow-up ([#505](https://github.com/team-exception-handlers/TransitSync/pull/505)):** Dependabot only regenerates pip-compile output that ends in `.txt`, so its pull requests never updated `requirements.lock` and always failed the lock check. The files were renamed to the layout it supports: `requirements.in` (the pins we edit) compiles to `requirements.txt` (every package with hashes, what the Docker image installs). `--only-binary :all:` moved from `--pip-args` into `requirements.in`, because Dependabot does not keep `--pip-args`, and `.python-version` pins Python 3.12 so Dependabot compiles with the same Python as CI. The sections above describe the decision as it was made in #352
+
 ### TypeScript types from the API's OpenAPI schema: chose openapi-typescript 7.13.0
 
 | Option | Pros | Cons | Licence | Maintained (last release) | Fit for TransitSync |

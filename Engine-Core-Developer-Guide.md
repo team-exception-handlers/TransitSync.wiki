@@ -1,4 +1,4 @@
-The engine core for [US-1.1 Deterministic event engine](https://github.com/Gur-Lal/TransitSync/issues/3) is in place: the event schema, the event queue and clock, and a runner that writes a reproducible event log. This page covers how it works, how to run it, and where each remaining task plugs in.
+The engine core for [US-1.1 Deterministic event engine](https://github.com/team-exception-handlers/TransitSync/issues/3) is in place: the event schema, the event queue and clock, and a runner that writes a reproducible event log. This page covers how it works, how to run it, and where each remaining task plugs in.
 
 > **In one sentence:** components schedule events on a shared clock, the engine processes them in a fixed order, and the same scenario and seed always produce byte-identical output.
 
@@ -6,14 +6,14 @@ The engine core for [US-1.1 Deterministic event engine](https://github.com/Gur-L
 
 | Task | Issue | State | Code |
 |---|---|---|---|
-| 1.1.1 Event types and record schema | [#96](https://github.com/Gur-Lal/TransitSync/issues/96) | Done | `simulator/engine/events.py` |
-| 1.1.2 Event queue and simulation clock | [#8](https://github.com/Gur-Lal/TransitSync/issues/8) | Done | `simulator/engine/event_queue.py` |
-| 1.1.6 Simulation runner | [#99](https://github.com/Gur-Lal/TransitSync/issues/99) | Done | `simulator/engine/runner.py`, `event_log.py` |
-| 1.1.3 Seed management | [#9](https://github.com/Gur-Lal/TransitSync/issues/9) | Open | plugs into `build_streams` |
-| 1.1.4 Network model | [#97](https://github.com/Gur-Lal/TransitSync/issues/97) | Open | plugs into `build_components` |
-| 1.1.5 Scenario configuration | [#98](https://github.com/Gur-Lal/TransitSync/issues/98) | Open | plugs into `Scenario` |
-| 1.1.7 Run manifest | [#10](https://github.com/Gur-Lal/TransitSync/issues/10) | Open | writes next to the run output |
-| 1.1.8 Determinism test in CI | [#11](https://github.com/Gur-Lal/TransitSync/issues/11) | Open | reuses the runner tests |
+| 1.1.1 Event types and record schema | [#96](https://github.com/team-exception-handlers/TransitSync/issues/96) | Done | `simulator/engine/events.py` |
+| 1.1.2 Event queue and simulation clock | [#8](https://github.com/team-exception-handlers/TransitSync/issues/8) | Done | `simulator/engine/event_queue.py` |
+| 1.1.6 Simulation runner | [#99](https://github.com/team-exception-handlers/TransitSync/issues/99) | Done | `simulator/engine/runner.py`, `event_log.py` |
+| 1.1.3 Seed management | [#9](https://github.com/team-exception-handlers/TransitSync/issues/9) | Open | plugs into `build_streams` |
+| 1.1.4 Network model | [#97](https://github.com/team-exception-handlers/TransitSync/issues/97) | Open | plugs into `build_components` |
+| 1.1.5 Scenario configuration | [#98](https://github.com/team-exception-handlers/TransitSync/issues/98) | Open | plugs into `Scenario` |
+| 1.1.7 Run manifest | [#10](https://github.com/team-exception-handlers/TransitSync/issues/10) | Open | writes next to the run output |
+| 1.1.8 Determinism test in CI | [#11](https://github.com/team-exception-handlers/TransitSync/issues/11) | Open | reuses the runner tests |
 
 ## Setup
 

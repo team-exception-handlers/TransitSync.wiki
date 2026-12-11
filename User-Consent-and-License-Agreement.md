@@ -2,13 +2,19 @@
 
 ## User consent
 
-TransitSync is an public academic research prototype and therefore free for anyone to access. Users do not need to provide personal information in order to use the app. It does not purposefully track usage of the app (i.e., "analytics") or record user activity.
+TransitSync is a public academic research prototype and therefore free for anyone to access. Users do not need to provide personal information in order to use the app. It does not purposefully track usage of the app (i.e., "analytics") or record user activity.
 
-All data measurements taken by our team during this research project are completely anonymous. No names or identifying information was recorded.
+Field measurements taken by our team at the stations, such as walking times, are anonymous: no names or identifying information are recorded.
 
-Current testing focuses on software testing using pytest, Vitest, mocking, and GitHub Actions rather than human-participant studies.
+### Feedback sessions
 
-If human-participant testing is introduced later, participants will be informed about what information is collected, why it is collected, how it will be used, and their right to stop participating.
+Release 1 was tried by people outside the team in two sessions (see [Stakeholder and User Feedback](Stakeholder-and-User-Feedback)):
+- November 13, 2026: a demo to our stakeholder, Dr. Luis Amador Jimenez
+- November 14 and 15, 2026: five students outside the team tried the app in an informal session
+
+Only what each person tried and said was noted, under their first name, on the feedback page and in issues [#378](https://github.com/team-exception-handlers/TransitSync/issues/378) to [#386](https://github.com/team-exception-handlers/TransitSync/issues/386).
+
+Before each later session, participants are told what is noted, why it is noted and how it is used. Their first name is used only if they agree, and they can stop at any time or ask for their comments to be removed. The ethics requirements for field sessions at the stations are tracked in [#94](https://github.com/team-exception-handlers/TransitSync/issues/94).
 
 ## End-user license agreement
 
@@ -26,6 +32,6 @@ All source code is available under the **MIT License**.
 
 ## Related documents
 
-- Software license: [MIT License](https://github.com/Gur-Lal/TransitSync)
-- Legal and ethical issues: [Legal and Ethical Issues](https://github.com/Gur-Lal/TransitSync/wiki/Legal-and-Ethical-Issues)
-- Project risks: [Risks](https://github.com/Gur-Lal/TransitSync/wiki/Risks)
+- Software license: [MIT License](https://github.com/team-exception-handlers/TransitSync/blob/main/LICENSE)
+- Legal and ethical issues: [Legal and Ethical Issues](Legal-and-Ethical-Issues)
+- Project risks: [Risks](Risks)

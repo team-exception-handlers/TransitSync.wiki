@@ -82,23 +82,90 @@ flowchart LR
 
 Strategy pattern: all 6 strategies share one interface. Holds are checked against the true state, not the estimate.
 
+## What changed in Release 2 (Iterations 5 and 6)
+
+The Release 1 diagrams above still describe the core: the event engine, the decision engine and the operating rules kept their shape, and every hold still goes through the operating rules. Release 2 added screens, endpoints and services around that core. Following the rule at the end of this page, this section shows only the additions.
+
+```mermaid
+flowchart LR
+    subgraph Web ["Web app: five sidebar screens"]
+        direction TB
+        SETUP["Scenario setup<br/>presets, examples,<br/>parameters, run length"]
+        STATIONV["Station view<br/>(Release 1 playback)"]
+        COMPARE["Compare<br/>holding vs no holding,<br/>follow a passenger"]
+        RESULTS["Results<br/>delay over time, histogram,<br/>CSV / PNG / SVG export"]
+        SOURCES["Sources<br/>each input, its source<br/>and confidence label"]
+    end
+
+    subgraph API ["API (FastAPI)"]
+        direction TB
+        LIMITS["Run limits<br/>429 rate, 503 slots, 504 time"]
+        RUN["POST /simulation/run<br/>one hour or full day"]
+        CMP["POST /simulation/comparison"]
+        APIONLY["API only, no screen yet:<br/>passenger-comparison,<br/>replication-comparison,<br/>GET /simulation/sensitivity"]
+        RES["GET /simulation/runs/id/results"]
+        PARAMS["GET /parameters<br/>GET /scenario/presets"]
+        CACHE[("Run cache<br/>8 most recent runs")]
+        LIMITS --> RUN
+        LIMITS --> CMP
+        LIMITS --> APIONLY
+        RUN --> CACHE
+        CMP --> CACHE
+        RES --> CACHE
+    end
+
+    subgraph Sim ["Simulator"]
+        direction TB
+        SCEN["Scenario parameters<br/>and headway re-timing"]
+        CORE["Event and decision engine<br/>(Release 1 core)"]
+        FAST["Numba prediction kernel,<br/>bounded estimate store"]
+        PROV["Parameter provenance"]
+        SCEN --> CORE --> FAST
+    end
+
+    SETUP -->|run| RUN
+    STATIONV -->|replays| RUN
+    COMPARE -->|pair| CMP
+    RESULTS -->|read| RES
+    SETUP -->|values| PARAMS
+    SOURCES -->|values| PARAMS
+    CACHE -.->|cache miss| SCEN
+    PARAMS --> PROV
+```
+
+| Addition | Layer | Main files | Stories and PRs |
+|---|---|---|---|
+| Five sidebar screens. A Zustand view store picks the screen instead of a router, so switching screens never resets playback or the loaded run | Web app | [`web/src/views/`](https://github.com/team-exception-handlers/TransitSync/tree/main/web/src/views), [`useViewStore.ts`](https://github.com/team-exception-handlers/TransitSync/blob/main/web/src/store/useViewStore.ts), [`App.tsx`](https://github.com/team-exception-handlers/TransitSync/blob/main/web/src/App.tsx) | US-4.1, [#409](https://github.com/team-exception-handlers/TransitSync/pull/409) |
+| Paired comparison: a holding run and a no-holding run of the same connection share one seed (common random numbers), and their passengers are matched to find who was helped or harmed | API | [`simulation_comparison.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/api/simulation_comparison.py), [`passenger_outcomes.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/api/passenger_outcomes.py), [`passenger_split.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/api/passenger_split.py) | US-4.1, US-4.3, US-6.1, [#405](https://github.com/team-exception-handlers/TransitSync/pull/405), [#409](https://github.com/team-exception-handlers/TransitSync/pull/409), [#418](https://github.com/team-exception-handlers/TransitSync/pull/418) |
+| Replications: R paired runs with seeds spawned from one master seed, a confidence interval and the required replication count | API | [`simulation_replication.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/api/simulation_replication.py) | US-6.2, [#440](https://github.com/team-exception-handlers/TransitSync/pull/440), [#487](https://github.com/team-exception-handlers/TransitSync/pull/487) |
+| Results read model: connection metrics, delay over time, connection-time distribution and export data, all computed from a cached run's event log | API, web app | [`run_results.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/api/run_results.py), [`passenger_metrics.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/api/passenger_metrics.py), [`connection_time_distribution.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/api/connection_time_distribution.py), [`results-view.tsx`](https://github.com/team-exception-handlers/TransitSync/blob/main/web/src/views/results-view.tsx) | US-6.4, US-6.5, US-6.7, [#403](https://github.com/team-exception-handlers/TransitSync/pull/403), [#407](https://github.com/team-exception-handlers/TransitSync/pull/407), [#410](https://github.com/team-exception-handlers/TransitSync/pull/410), [#441](https://github.com/team-exception-handlers/TransitSync/pull/441), [#443](https://github.com/team-exception-handlers/TransitSync/pull/443), [#481](https://github.com/team-exception-handlers/TransitSync/pull/481), [#513](https://github.com/team-exception-handlers/TransitSync/pull/513) |
+| User-set demand and service values and time-of-day presets override the scenario file; a metro line can be re-timed to the chosen headway | Simulator, API | [`scenario_parameters.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/simulator/scenario_parameters.py), [`frequency.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/simulator/trains/frequency.py), [`scenario_presets.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/api/scenario_presets.py) | US-5.1, US-5.2, [#422](https://github.com/team-exception-handlers/TransitSync/pull/422), [#423](https://github.com/team-exception-handlers/TransitSync/pull/423), [#424](https://github.com/team-exception-handlers/TransitSync/pull/424), [#425](https://github.com/team-exception-handlers/TransitSync/pull/425) |
+| Parameter provenance: each input's source and confidence label (measured, published, estimated or assumed) comes from committed config | Simulator, API, web app | [`parameter_provenance.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/simulator/parameter_provenance.py), [`parameter_provenance.json`](https://github.com/team-exception-handlers/TransitSync/blob/main/config/parameter_provenance.json), [`sources-view.tsx`](https://github.com/team-exception-handlers/TransitSync/blob/main/web/src/components/sources-view.tsx) | US-7.1, US-7.2, [#398](https://github.com/team-exception-handlers/TransitSync/pull/398), [#402](https://github.com/team-exception-handlers/TransitSync/pull/402), [#415](https://github.com/team-exception-handlers/TransitSync/pull/415) |
+| Faster decisions: decision audits are streamed with a bounded estimate store, and train estimates use a Numba-compiled kernel with the same arithmetic | Simulator | [`estimate_store.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/simulator/control/estimate_store.py), [`compiled_prediction.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/simulator/control/compiled_prediction.py) | [#412](https://github.com/team-exception-handlers/TransitSync/issues/412), [#420](https://github.com/team-exception-handlers/TransitSync/pull/420), [#427](https://github.com/team-exception-handlers/TransitSync/pull/427), [#430](https://github.com/team-exception-handlers/TransitSync/pull/430) |
+| Run limits: a per-client rate limit, run slots and a time limit wrap every simulation route. The API owns the clock; the simulator only gets a per-event callback, so runs stay deterministic | API | [`run_limits.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/api/run_limits.py) | Release 1 feedback, [#490](https://github.com/team-exception-handlers/TransitSync/pull/490) |
+| Run length: one hour or a full service day (05:30 to 02:00) | API | [`run_length.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/api/run_length.py) | US-8.1, [#507](https://github.com/team-exception-handlers/TransitSync/pull/507) |
+| Sensitivity analysis: low, default and high runs for each configured parameter, swept in the background when the API starts | API | [`sensitivity_analysis.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/api/sensitivity_analysis.py), [`sensitivity_ranges.json`](https://github.com/team-exception-handlers/TransitSync/blob/main/config/sensitivity_ranges.json) | US-9.1, [#514](https://github.com/team-exception-handlers/TransitSync/pull/514) |
+
+The layer rules from Release 1 still hold: the simulator never imports the API or the scripts, and the web app only talks to the API over HTTP. The new API modules read the event log and the run cache; none of them changes simulator state.
+
 ## Directory structure
 
 The folders in the [repository](https://github.com/team-exception-handlers/TransitSync) follow the layers in the as-built architecture above. Each layer only depends on the layers below it: the web app only talks to the API over HTTP, the API calls the simulator, and the simulator never imports anything from the API or the scripts.
 
 | Folder | Layer in the architecture | What's in it |
 |---|---|---|
-| [`web/src/components/`](https://github.com/team-exception-handlers/TransitSync/tree/main/web/src/components) | Web app: views | React components: station canvas, playback controls and timeline, connection picker, run settings panel, decision view |
-| [`web/src/store/`](https://github.com/team-exception-handlers/TransitSync/tree/main/web/src/store) | Web app: playback store | Zustand stores for playback and run settings |
+| [`web/src/views/`](https://github.com/team-exception-handlers/TransitSync/tree/main/web/src/views) | Web app: screens | One component per sidebar screen: station view, compare, results and scenario setup (the Sources screen is in `components/`) |
+| [`web/src/components/`](https://github.com/team-exception-handlers/TransitSync/tree/main/web/src/components) | Web app: views | React components: station canvas, playback controls and timeline, connection picker, run settings panel, decision view, charts, export control, provenance badges and the sources table |
+| [`web/src/store/`](https://github.com/team-exception-handlers/TransitSync/tree/main/web/src/store) | Web app: stores | Zustand stores for playback, run settings, the comparison, the active screen and the connection-time distribution |
 | [`web/src/lib/`](https://github.com/team-exception-handlers/TransitSync/tree/main/web/src/lib) | Web app: client logic | API client, playback clock, snapshot and corridor interpolation, passenger sampling, response validation |
 | [`web/src/types/`](https://github.com/team-exception-handlers/TransitSync/tree/main/web/src/types), [`web/src/data/`](https://github.com/team-exception-handlers/TransitSync/tree/main/web/src/data) | Web app | TypeScript types for API data, and bundled sample data used when no API is configured |
-| [`api/`](https://github.com/team-exception-handlers/TransitSync/tree/main/api) | API | FastAPI routes (`main.py`), settings validation, the simulation run service and cache (`simulation_run.py`), and the conversion from the event log to the station-view format (`station_view.py`, `passenger_tracks.py`) |
-| [`simulator/engine/`](https://github.com/team-exception-handlers/TransitSync/tree/main/simulator/engine) | Simulator: event engine | Event queue and clock, event types, runner, random streams, event log writers, walking and runtime samplers |
-| [`simulator/trains/`](https://github.com/team-exception-handlers/TransitSync/tree/main/simulator/trains), [`simulator/passengers/`](https://github.com/team-exception-handlers/TransitSync/tree/main/simulator/passengers) | Simulator: trains, passengers, transfers | Train generation, movement, dwell and disruptions; passenger demand, generation, corridors and platform queues |
+| [`api/`](https://github.com/team-exception-handlers/TransitSync/tree/main/api) | API | FastAPI routes (`main.py`), settings validation, the simulation run service and cache (`simulation_run.py`), the conversion from the event log to the station-view format (`station_view.py`, `passenger_tracks.py`), the comparison, replication, results and sensitivity services, and the run limits |
+| [`simulator/engine/`](https://github.com/team-exception-handlers/TransitSync/tree/main/simulator/engine) | Simulator: event engine | Event queue and clock, event types, runner, random streams, event log writers, walking-time sampler |
+| [`simulator/trains/`](https://github.com/team-exception-handlers/TransitSync/tree/main/simulator/trains), [`simulator/passengers/`](https://github.com/team-exception-handlers/TransitSync/tree/main/simulator/passengers) | Simulator: trains, passengers, transfers | Train movement, spacing, headway re-timing, departure timing, suspensions, door throughput and disruptions; passenger demand, generation, corridors and platform queues |
 | [`simulator/control/`](https://github.com/team-exception-handlers/TransitSync/tree/main/simulator/control) | Simulator: decision engine and operating rules | Decision pipeline, observation builder, prediction error, break-even and hold search, rolling horizon, operating rules, decision audit, and the six strategies in [`strategies/`](https://github.com/team-exception-handlers/TransitSync/tree/main/simulator/control/strategies) |
-| [`simulator/`](https://github.com/team-exception-handlers/TransitSync/tree/main/simulator) (top level) | Simulator: shared model | Network model, timetables, scenarios and disruption presets |
-| [`scripts/`](https://github.com/team-exception-handlers/TransitSync/tree/main/scripts) | Data: extraction scripts | Read the GTFS feeds from Supabase and generate the reference network |
-| [`config/`](https://github.com/team-exception-handlers/TransitSync/tree/main/config) | Data: reference network JSON | The extracted network (`reference_network/`), demo scenarios (`scenarios/`), station map geometry and the interchange mapping |
+| [`simulator/`](https://github.com/team-exception-handlers/TransitSync/tree/main/simulator) (top level) | Simulator: shared model | Network model, timetables, scenarios, scenario parameters, parameter provenance and disruption presets |
+| [`scripts/`](https://github.com/team-exception-handlers/TransitSync/tree/main/scripts) | Data: extraction scripts | Read the GTFS feeds from Supabase and generate the reference network; `benchmark_simulation.py` times runs for the Performance page |
+| [`config/`](https://github.com/team-exception-handlers/TransitSync/tree/main/config) | Data: reference network JSON | The extracted network (`reference_network/`), demo scenarios (`scenarios/`), station map geometry, the interchange mapping, parameter sources (`parameter_provenance.json`) and sensitivity ranges (`sensitivity_ranges.json`) |
 | [`tests/`](https://github.com/team-exception-handlers/TransitSync/tree/main/tests), [`web/tests/`](https://github.com/team-exception-handlers/TransitSync/tree/main/web/tests) | Tests | The same layout as the code they test (`tests/simulator/control/` tests `simulator/control/`, and so on) |
 | [`.github/workflows/`](https://github.com/team-exception-handlers/TransitSync/tree/main/.github/workflows), [`Dockerfile`](https://github.com/team-exception-handlers/TransitSync/blob/main/Dockerfile), [`docker-compose.yml`](https://github.com/team-exception-handlers/TransitSync/blob/main/docker-compose.yml), [`.claude/skills/`](https://github.com/team-exception-handlers/TransitSync/tree/main/.claude/skills) | Tooling | CI pipelines, containers and the shared coding instructions for AI assistants |
 
@@ -559,5 +626,13 @@ The station view currently uses the browser's Canvas 2D API, rather than the ori
 | 2026-10-17 | Event schema version 2: new `HoldEnd` event, processed after `Hold` and before `TrainDeparture` in the tie order. A held train schedules `HoldEnd` at the end of the hold, and the `TrainDeparture` is only created when `HoldEnd` is handled. The scheduler now rejects a `TrainDeparture` that is not at the current time | A departure created at the hold decision would carry boarding (B), alighting (A) and onboard load (L) counts taken before the hold, so anyone boarding during the hold would be missing from the cost of holding. Creating the record when the train actually leaves keeps the counts final | [#102](https://github.com/team-exception-handlers/TransitSync/pull/102) (review), [#96](https://github.com/Gur-Lal/TransitSync/issues/96) |
 | 2026-11-07 | Prediction error moved out of the Observation Builder into a separate Prediction Error Model between the builder and the strategy (high-level, class and sequence diagrams). The strategy receives an estimated copy of the snapshot, the Constraint Enforcer checks holds against the true one, and `ObservationSnapshot.applyHorizonError()` is removed because the snapshot is immutable. Prediction errors draw from their own `prediction_errors` stream | Safety rules belong to the simulator, so holds must be checked against what is actually happening, not against the strategy's estimates. A separate step also keeps all randomness out of the builder and lets the error model be tested on its own (Mathematical Foundations section 7) | [#39](https://github.com/team-exception-handlers/TransitSync/issues/39), [#187](https://github.com/team-exception-handlers/TransitSync/pull/187) |
 | 2026-11-22 | New state diagrams for a train and a transferring passenger, with the images and editable draw.io XML in [`state-diagrams/`](https://github.com/team-exception-handlers/TransitSync/tree/main/state-diagrams) | The sequence diagram shows one hold decision. The state diagrams show the full life of a train (dwell, hold, minimum gap, suspension, turnaround) and of a transferring passenger (walk, corridor queue, missed connection, boarding) | [`state-diagrams/`](https://github.com/team-exception-handlers/TransitSync/tree/main/state-diagrams) |
+| 2026-11-24 | Five sidebar screens chosen by a Zustand view store, with no router | Release 2 needs comparison, results and sources screens without losing the loaded run or playback position | US-4.1, [#409](https://github.com/team-exception-handlers/TransitSync/pull/409) |
+| 2026-11-26 | Scenario parameters and time-of-day presets override the scenario file | Planners change demand and service values without editing JSON | US-5.1, US-5.2, [#422](https://github.com/team-exception-handlers/TransitSync/pull/422) to [#425](https://github.com/team-exception-handlers/TransitSync/pull/425) |
+| 2026-12-02 | Decision audits streamed with a bounded estimate store, and a Numba kernel for train estimates | Full-day runs held every estimate in memory and repeated the same arithmetic | [#412](https://github.com/team-exception-handlers/TransitSync/issues/412), [#420](https://github.com/team-exception-handlers/TransitSync/pull/420), [#430](https://github.com/team-exception-handlers/TransitSync/pull/430) |
+| 2026-12-03 | Replication comparison with common random numbers and confidence intervals | One paired run cannot show whether a difference is noise | US-6.2, [#440](https://github.com/team-exception-handlers/TransitSync/pull/440), [#487](https://github.com/team-exception-handlers/TransitSync/pull/487) |
+| 2026-12-05 | Run limits around every simulation route; the clock stays in the API | Release 1 feedback: the open simulation endpoint had no rate limit, run cap or timeout | [#490](https://github.com/team-exception-handlers/TransitSync/pull/490) |
+| 2026-12-07 | Run length field (one hour or full day) on the run request | US-8.1 needs a whole service day in one run | [#507](https://github.com/team-exception-handlers/TransitSync/pull/507) |
+| 2026-12-10 | Sensitivity sweeps computed in the background at API startup | The sweep is many runs, so it is ready before the first request | US-9.1, [#514](https://github.com/team-exception-handlers/TransitSync/pull/514) |
+| 2026-12-10 | New section "What changed in Release 2" with a diagram of the additions, and an updated folder table | Keep the page matching the code for Release 2 | Release 1 audit |
 
 For existing diagrams, describe only what changed rather than repeating the entire architecture description.

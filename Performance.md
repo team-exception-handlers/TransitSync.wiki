@@ -20,7 +20,7 @@ TransitSync is a decision-support tool for a few transit planners at a time, not
 The figures are for the McGill demo connection (No holding) on the busiest day in the data, Monday 2026-10-05. Behind the station view, the simulator runs every train of that day that visits one of the three interchanges, not only the trains of the selected connection: 1,783 trips and 2,663 interchange visits. The Saturday has 1,193 trips and the Sunday 1,129 ([reference network report](https://github.com/team-exception-handlers/TransitSync/blob/main/config/reference_network/report.md)).
 
 Limits in the API that bound the work (see [Security](Security)):
-- At most 4 runs at once, 30 run requests per minute for each client, and 120 s for each run (HTTP 503, 429 and 504 when exceeded)
+- At most 4 runs at once, 30 run requests per minute for each client, and 120 s for each request (HTTP 503, 429 and 504 when exceeded). The two runs of a comparison share one 120 s limit
 - At most 50 replications, and no request may simulate more than 100 hours in total
 - After every start, the API runs 21 one-hour sensitivity runs in the background: 3 connections, 7 runs each ([#514](https://github.com/team-exception-handlers/TransitSync/pull/514))
 
@@ -43,7 +43,9 @@ Measured on 10 Dec 2026 on main (`4851051`) with the repo's benchmark function (
 | Playback | About 30 frames per second | Browser | Not measured yet | | |
 | Play, pause, rewind and speed controls | Within 500 ms | Browser | Not measured yet | | |
 
-The real US-8.1 request (`run_length: full_day`, 05:30 to 02:00) returned HTTP 200 in 67.4 s for No holding and in 41.6 s for Connection protection (34 holds in the day). Full-day runs of the five strategies therefore fit inside the 120 s run limit on this laptop, but miss the 30 s target. The spread between those two requests also shows that a single long run on a laptop is a rough measure.
+The real US-8.1 request (`run_length: full_day`, 05:30 to 02:00) returned HTTP 200 in 67.4 s for No holding and in 41.6 s for Connection protection (34 holds in the day). A single full-day run of the five strategies therefore fits inside the 120 s request limit on this laptop, but misses the 30 s target. The spread between those two requests also shows that a single long run on a laptop is a rough measure.
+
+A full-day comparison does not fit. For the [Economic Impact](Economic-Impact) figures, Connection protection was compared with No holding over the same 05:30 to 02:00 window at each interchange, by calling the comparison directly without the API limits: 138 to 143 s for both runs and the passenger matching. The Compare screen sends the same settings to `POST /simulation/comparison`, where both runs share one 120 s limit. Sent through the API right after startup (McGill, Connection protection, full day), the request was stopped after 124 s with HTTP 504 and "The simulation took longer than 120 s and was stopped." This is covered by [#414](https://github.com/team-exception-handlers/TransitSync/issues/414): once a full-day run takes 30 s or less, both runs fit. Until then, a full-day comparison has to be shown on a faster machine, or with `TRANSITSYNC_RUN_TIMEOUT_S` raised on the demo machine.
 
 The same code on Derick's machine ([#515](https://github.com/team-exception-handlers/TransitSync/pull/515), Python 3.13, idle) gave 2.45 to 2.54 s for one hour, which matches the laptop, but 31.8 to 32.8 s for a full day, about half the laptop's time. Long runs depend on the machine much more than short ones, so the full-day numbers have to be measured again on the demo machine, which is the one that counts for the targets.
 
@@ -94,7 +96,7 @@ Since [#514](https://github.com/team-exception-handlers/TransitSync/pull/514) (U
 - The first one-hour run after startup took 5.0 s instead of about 2.5 s. Both share one Python interpreter, and only one thread runs Python code at a time
 - The benchmark recorded 22 simulation runs for one request, so its `simulation_s` (61.3 s) and `results_s` (-54.3 s) were wrong. Its full-day scenario change also applies to the background runs
 
-Follow-up: FOLLOW_UP_ISSUE. Until it is fixed, `pytest -m performance` and `scripts/benchmark_simulation.py` include the background runs, which is why the timings above were taken with them switched off.
+Follow-up: [#525](https://github.com/team-exception-handlers/TransitSync/issues/525). Until it is fixed, `pytest -m performance` and `scripts/benchmark_simulation.py` include the background runs, which is why the timings above were taken with them switched off.
 
 ### How to measure again
 

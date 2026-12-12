@@ -55,12 +55,33 @@ Net weighted time = weight × (time gained - time lost by transferring riders) -
 
 Holding breaks even at a waiting weight of about 1.8 overall: 1.66 at Bonaventure, 1.93 at McGill and 1.79 at Édouard-Montpetit. Put simply, holding is worth it only if riders feel that a minute of waiting is worse than about 1.8 minutes of riding. McGill is the closest call. This trade-off is what TransitSync is built to show, and it is why the weight is a configuration value (`weights` in [`simulator/control/settings.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/simulator/control/settings.py)) rather than a fixed number.
 
-## Compared with buying a train
+## Compared with buying trains
 
-At the [stakeholder meeting on November 13, 2026](Stakeholder-and-User-Feedback#stakeholder-meeting-november-13-2026), Dr. Amador Jimenez put a second-hand train at about $15 million and asked for the time saved to be compared with buying vehicles ([#375](https://github.com/team-exception-handlers/TransitSync/issues/375)).
-- At the engine's weight, the simulated savings at the three interchanges are worth about $248,000 a year, so one second-hand train costs as much as about 60 years of them. At the Metrolinx weight it is about 18 years
+At the [stakeholder meeting on November 13, 2026](Stakeholder-and-User-Feedback#stakeholder-meeting-november-13-2026), Dr. Amador Jimenez put a second-hand train at about $15 million and asked how the shorter connections compare with adding vehicles ([#375](https://github.com/team-exception-handlers/TransitSync/issues/375)). This section answers it in two ways: how many trains it would take to give transferring riders the same shorter transfers without holding, and how the yearly value of holding compares with one train.
+
+### Equivalent service level
+
+The *headway* is the time between two trains at a platform. Without holding, a transferring rider waits on average about half a headway, so running trains more often also shortens transfers. To find how much more often, the no-holding day was run again at each interchange with the metro direction that riders transfer onto set to an even headway, from 150 s to 360 s in 30 s steps (the train frequency setting, `train_headway_s`). The average transfer time, from stepping off the REM to boarding the metro, rose almost in a straight line: about 0.49 s for each extra second of headway, with R² of 0.998 at every interchange. Reading the no-holding and holding results off that line gives the even headway each one is worth:
+
+| | Bonaventure (orange line) | McGill (green line) | Édouard-Montpetit (blue line) | Three lines |
+|---|---:|---:|---:|---:|
+| Average transfer time, no holding to holding | 258 to 234 s | 257 to 234 s | 280 to 258 s | |
+| Even headway with the same transfer time, no holding to holding | 329 to 281 s | 323 to 277 s | 373 to 331 s | |
+| More frequent service that matches holding | 17.3% | 16.5% | 12.8% | |
+| Trains assigned to the line | 45 | 39 | 18 | 102 |
+| Extra trains for the same increase | 7.8 | 6.4 | 2.3 | 16.5 |
+| At $15 million each | $116.7 million | $96.5 million | $34.7 million | $247.8 million |
+
+For riders transferring from the REM, holding shortens transfers about as much as 16 to 17 extra metro trains would, worth about $250 million second-hand, without buying any. This comparison has limits:
+- More trains would shorten the wait of every rider on these lines, not only riders coming from the REM at one station, and they would delay no one. Holding helps only the transferring riders, and the riders already on board pay for it (445.8 passenger-hours a weekday in clock time, see above). The figure is what the transfer gain alone would cost through vehicles, not the full value of more trains
+- The extra trains scale each line's whole fleet by the same percentage. The fleets are the rolling stock assigned to each line in the French Wikipedia articles on the [green](https://fr.wikipedia.org/wiki/Ligne_verte_du_m%C3%A9tro_de_Montr%C3%A9al), [orange](https://fr.wikipedia.org/wiki/Ligne_orange_du_m%C3%A9tro_de_Montr%C3%A9al) and [blue](https://fr.wikipedia.org/wiki/Ligne_bleue_du_m%C3%A9tro_de_Montr%C3%A9al) lines (read 10 Dec 2026), and they include spare trains. Blue line trains have 6 cars and the others 9, but all are priced at the same $15 million. More trains would also need drivers and room on the line
+- The even-headway runs re-time only the direction riders transfer onto. At Édouard-Montpetit, the no-holding timetable is worth 373 s, just past the longest headway that was run (360 s), so it is read from the straight line
+
+### Yearly value against one train
+
+- At the engine's weight, the net simulated savings at the three interchanges are worth about $248,000 a year, so one second-hand train costs as much as about 60 years of them. At the Metrolinx weight it is about 18 years
+- The two comparisons differ because of the riders on board. In transfer time alone, holding is worth many trains, but most of that gain is paid back by the riders kept on held trains, so its net value is small. Measuring that trade-off is what TransitSync is for
 - Holding needs no new vehicles or track, so it can be tried first, and tried in simulation. It does not add seats, so it is no replacement for more trains when trains are full
-- TransitSync does not yet estimate how many extra trains would give the same cut in missed connections. That needs no-holding runs with a shorter headway (the train frequency setting), and it is the next step for [#375](https://github.com/team-exception-handlers/TransitSync/issues/375)
 
 ## Cost of building TransitSync
 
@@ -83,5 +104,7 @@ Better connections can attract riders and fare revenue over time. This page does
 ## How to compute these figures again
 
 For each connection (`gare_centrale_bonaventure-rem-orange`, `mcgill-rem-green`, `edouard_montpetit-rem-blue`), call `run_comparison` in [`api/simulation_comparison.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/api/simulation_comparison.py) with `SimulationRunRequest(connection_id=..., strategy="connection_protection", run_length="full_day")`. This is the comparison behind `POST /simulation/comparison`, called directly because a full-day comparison takes longer than the API's 120 s limit on a laptop (see [Performance](Performance)). The response gives `passenger_split` (riders better and worse off and their time), the missed connections and average transfer time of both runs, and the holds in each run's decisions. Each connection takes about 2.5 minutes on the laptop described on the Performance page.
+
+For the equivalent service level, call `SimulationRunService.run_without_cache` in [`api/simulation_run.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/api/simulation_run.py) with `strategy="no_control"`, `run_length="full_day"` and `train_headway_s` from 150 to 360 in steps of 30 (the setting's range is 120 to 600), plus one run without `train_headway_s`, which must give the same no-holding numbers as the comparison. Fit average transfer time against headway with a straight line (least squares), then read off the headway for the no-holding and holding transfer times. The 27 runs took about 13 minutes with the three interchanges in parallel. Fleet sizes are on the French Wikipedia pages linked above.
 
 AI acknowledgement: drafted with Claude, reviewed and edited by Priyesh

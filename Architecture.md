@@ -634,5 +634,3 @@ The station view currently uses the browser's Canvas 2D API, rather than the ori
 | 2026-12-07 | Run length field (one hour or full day) on the run request | US-8.1 needs a whole service day in one run | [#507](https://github.com/team-exception-handlers/TransitSync/pull/507) |
 | 2026-12-10 | Sensitivity sweeps computed in the background at API startup | The sweep is many runs, so it is ready before the first request | US-9.1, [#514](https://github.com/team-exception-handlers/TransitSync/pull/514) |
 | 2026-12-10 | New section "What changed in Release 2" with a diagram of the additions, and an updated folder table | Keep the page matching the code for Release 2 | Release 1 audit |
-
-For existing diagrams, describe only what changed rather than repeating the entire architecture description.

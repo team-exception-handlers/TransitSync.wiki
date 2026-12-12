@@ -1,7 +1,5 @@
 # Naming Conventions
 
-List the conventions used across the repository, or link to an established standard for each language and tool.
-
 | Area | Convention or standard |
 |---|---|
 | Branches | Type prefix (feat, fix, refactor, chore), issue number and short name, separated by `/` and `-`. Example: `feat/96-event-schema`. Git does not allow spaces or colons in branch names |

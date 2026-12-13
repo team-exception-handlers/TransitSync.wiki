@@ -16,6 +16,8 @@
 
 Python files cannot use kebab-case, because a module name with a hyphen cannot be imported.
 
+The front-end rule is checked in CI. `npm run lint` uses [eslint-plugin-check-file](https://github.com/dukeluo/eslint-plugin-check-file) to fail any file or folder under `web/src` or `web/tests` whose name is not kebab-case (configured in [`web/eslint.config.js`](https://github.com/team-exception-handlers/TransitSync/blob/main/web/eslint.config.js)). Only the part of a file name before the first dot is checked, so `use-playback-store.test.ts` and `api.generated.ts` pass. One exception: `web/src/data/interchange_mapping.json` keeps the same name as its copy in `config/`, which the Python scripts read.
+
 Reference standards:
 - PEP 8 (Python): https://peps.python.org/pep-0008/
 - camelCase and PascalCase: https://developer.mozilla.org/en-US/docs/Glossary/Camel_case

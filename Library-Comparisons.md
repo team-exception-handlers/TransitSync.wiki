@@ -49,8 +49,8 @@ Terms used below:
 **Rationale:**
 - **React integration:** Recharts provides chart elements as React components, fitting the existing frontend architecture.
 - **Built-in components:** The project uses `LineChart`, `Line`, `XAxis`, `YAxis`, `Tooltip`, `ReferenceLine`, and `ResponsiveContainer`.
-- **Passenger delay visualization:** `DelayChart.tsx` displays average passenger delay over time, passenger counts, and markers for train holds and mode switches.
-- **Scenario comparison:** `ComparisonChart.tsx` compares transfer delay for holding and no-holding strategies using separate line series.
+- **Passenger delay visualization:** `delay-chart.tsx` displays average passenger delay over time, passenger counts, and markers for train holds and mode switches.
+- **Scenario comparison:** `comparison-chart.tsx` compares transfer delay for holding and no-holding strategies using separate line series.
 - **Responsive layout:** `ResponsiveContainer` allows the charts to adapt to their available container size.
 - **Maintainability:** The team can implement the required charts without maintaining a separate custom SVG visualization system.
 

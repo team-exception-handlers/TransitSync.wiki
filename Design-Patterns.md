@@ -53,7 +53,7 @@ This page lists every named design pattern used in TransitSync code, where it is
 
 ### Lookup table: passenger tracks by 5-minute window (`tracksNear`)
 
-- **Where:** [`web/src/lib/getNetworkSnapshot.ts`](https://github.com/team-exception-handlers/TransitSync/blob/main/web/src/lib/getNetworkSnapshot.ts), function `tracksNear`, read by `getNetworkSnapshot`
+- **Where:** [`web/src/lib/get-network-snapshot.ts`](https://github.com/team-exception-handlers/TransitSync/blob/main/web/src/lib/get-network-snapshot.ts), function `tracksNear`, read by `getNetworkSnapshot`
 - **Problem:** a full-day run has about 20 times the passenger tracks of a one-hour run, and the station view placed every track of the day on every animation frame ([#451](https://github.com/team-exception-handlers/TransitSync/issues/451))
 - **How it is applied:** the first time a run is drawn, each track is filed under every 5-minute window it can be on screen in, from its first sample to boarding (or the end of the run). A frame looks up its own window and only places those tracks. The table is kept in a `WeakMap` keyed by the run, so a replaced run's table is freed with it
 - **Why this pattern:** scanning all tracks costs the same at 01:00 as at 07:00, and grows with the length of the run. Sorting by start time alone would still have to scan everyone who started earlier and is still waiting. A window table gives each frame only the passengers that can be visible, and tests check the late-day snapshot matches the morning one

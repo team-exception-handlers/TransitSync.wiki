@@ -80,3 +80,15 @@ AI contribution for the station-playback documentation: 50% or more AI-generated
 - **Added in:** [#422](https://github.com/team-exception-handlers/TransitSync/pull/422)
 
 AI contribution for the scenario-parameter documentation: 50% or more AI-generated
+
+## Replication comparison
+
+### Facade: paired comparison (`run_paired_comparison`)
+
+- **Where:** [`api/paired_comparison.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/api/paired_comparison.py), function `run_paired_comparison`, called by `POST /simulation/paired-comparison` in [`api/replication_routes.py`](https://github.com/team-exception-handlers/TransitSync/blob/main/api/replication_routes.py)
+- **Problem:** one request has to run several holding and no-holding pairs, compute the paired difference, and work out each strategy's time to depart overall and per 5-minute bucket, with confidence intervals ([#280](https://github.com/team-exception-handlers/TransitSync/issues/280)). Time to depart is the seconds from getting off the first train to leaving on the connecting train
+- **How it is applied:** the route makes one call. The function runs the pairs (`run_replication_pairs`), builds the paired-difference statistics (`replication_comparison`) and each strategy's results (`strategy_results`), and returns one `PairedComparisonResponse`. The route only handles the run limits and HTTP errors
+- **Why this pattern:** putting these steps in the route would mix statistics with HTTP handling, and testing them would need a web request. The existing `/simulation/replication-comparison` route uses the same two replication functions, so both routes report the same paired difference for the same request
+- **Added in:** [#539](https://github.com/team-exception-handlers/TransitSync/pull/539) (statistics) and [#541](https://github.com/team-exception-handlers/TransitSync/pull/541) (Facade and endpoint)
+
+AI contribution for the replication-comparison documentation: 50% or more AI-generated

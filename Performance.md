@@ -26,7 +26,7 @@ The event and sample counts were measured on 13 Dec 2026 on main (`a77d08d`), Mc
 
 Limits in the API that bound the work (see [Security](Security)):
 - At most 4 runs at once, 30 run requests per minute for each client, and 120 s for each request (HTTP 503, 429 and 504 when exceeded). The two runs of a comparison share one 120 s limit
-- At most 50 replications, and no request may simulate more than 100 hours in total
+- At most 50 replications, and no replication request may simulate more than 100 hours in total, counting both runs of every replication. A larger request is rejected with HTTP 422 before any run starts ([#541](https://github.com/team-exception-handlers/TransitSync/pull/541)). This allows 50 one-hour replications or 2 full-day ones. A request under the cap can still reach the 120 s limit and return HTTP 504 ([#546](https://github.com/team-exception-handlers/TransitSync/issues/546))
 - After every start, the API runs 21 one-hour sensitivity runs in the background: 3 connections, 7 runs each ([#514](https://github.com/team-exception-handlers/TransitSync/pull/514)). The benchmark and the CI speed check start the app without them (see [Fixed: startup sensitivity runs in the benchmark](#fixed-startup-sensitivity-runs-in-the-benchmark))
 
 ### Targets and measured results

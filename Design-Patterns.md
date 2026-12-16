@@ -91,4 +91,12 @@ AI contribution for the scenario-parameter documentation: 50% or more AI-generat
 - **Why this pattern:** putting these steps in the route would mix statistics with HTTP handling, and testing them would need a web request. The existing `/simulation/replication-comparison` route uses the same two replication functions, so both routes report the same paired difference for the same request
 - **Added in:** [#539](https://github.com/team-exception-handlers/TransitSync/pull/539) (statistics) and [#541](https://github.com/team-exception-handlers/TransitSync/pull/541) (Facade and endpoint)
 
+### Adapter: paired comparison response (`paired-comparison.ts`)
+
+- **Where:** [`web/src/lib/paired-comparison.ts`](https://github.com/team-exception-handlers/TransitSync/blob/main/web/src/lib/paired-comparison.ts)
+- **Problem:** the response of `POST /simulation/paired-comparison` is not in the shape the Compare chart and difference panel need ([#276](https://github.com/team-exception-handlers/TransitSync/issues/276))
+- **How it is applied:** it checks the response, then converts it into chart points and the overall difference, each with its confidence range
+- **Why this pattern:** if the API response changes, only this file has to change. Reading the response in each component would repeat the checks
+- **Added in:** [#548](https://github.com/team-exception-handlers/TransitSync/pull/548), extended in [#550](https://github.com/team-exception-handlers/TransitSync/pull/550)
+
 AI contribution for the replication-comparison documentation: 50% or more AI-generated

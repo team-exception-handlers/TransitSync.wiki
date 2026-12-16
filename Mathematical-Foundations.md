@@ -93,6 +93,7 @@
 | Statistical power | The probability of detecting a specified difference when that difference is actually present |
 | Replication | One complete run of the simulation |
 | Paired difference | The difference between two strategies evaluated under the same random scenario |
+| Time to depart | The time from when a transferring passenger gets off the arriving train to when their connecting train leaves |
 | Random substream | A separate sequence of random values used for one source of randomness |
 | Feedback loop | A chain of effects that eventually influences the part of the system where the chain started |
 | Attenuation | Reduction in the size or effect of a disturbance as it propagates through the system |
@@ -848,6 +849,35 @@ The average difference across $R$ replications is:
 $$
 \bar{D} = \frac{1}{R}\sum_{r=1}^{R} D_r
 $$
+
+### What the Compare screen measures
+
+In the Compare screen, the result $Y$ is the average **time to depart** of the transferring passengers. For one passenger $p$:
+
+$$
+y_{\text{hold},p} = \text{departure}_{\text{hold},p} - \text{alight}_p
+$$
+
+$$
+y_{\text{no-hold},p} = \text{departure}_{\text{no-hold},p} - \text{alight}_p
+$$
+
+| Symbol | Meaning |
+|---|---|
+| $\text{departure}_{\text{hold},p}$ | when the passenger's connecting train leaves in the hold run |
+| $\text{departure}_{\text{no-hold},p}$ | when the passenger's connecting train leaves in the no-hold run |
+| $\text{alight}_p$ | when the passenger gets off the arriving train in the no-hold run |
+
+Both formulas use the same $\text{alight}_p$, so if a hold makes the arriving train late, that delay counts against holding.
+
+$Y_{\text{hold},r}$ and $Y_{\text{no-hold},r}$ are the averages of these values over the same passengers in replication $r$. A negative $D_r$ means passengers left sooner on average with holding.
+
+Example: a passenger gets off at 100 s. With no hold, they miss their train and leave on the next one at 400 s, so their time to depart is $400 - 100 = 300$ s. With a hold, they catch the first train, which leaves at 160 s, so it is $160 - 100 = 60$ s. The difference is $60 - 300 = -240$ s, so holding saved this passenger 240 s.
+
+Some passengers have not left when the run ends:
+
+* If they left in only one of the two runs, the end of the run is used as their departure in the other. This can make that passenger's difference look smaller than it really is, but never larger
+* If they left in neither run, or are missing from one, they are not counted in either average
 
 ### Independent random substreams
 

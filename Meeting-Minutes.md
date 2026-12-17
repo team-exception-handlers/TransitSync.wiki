@@ -251,7 +251,7 @@ No meeting because of midterms. Instead:
 - [ ] Everyone to check the Release 1 feedback sheet and confirm every item is resolved (Dec 17)
 - [ ] Priyesh to add each item's PR link and status to the sheet (Dec 17)
 - [ ] Amanda to book a 15-minute feedback review at the midpoint of each sprint (next sprint)
-- [ ] Lucas to confirm AGENTS.md matches the agreed rules (Dec 18)
+- [ ] Lucas to confirm `.claude/CLAUDE.md` matches the agreed rules (Dec 18)
 - [ ] Priyesh to confirm the cause of the keyed draw difference is covered by #544 (Dec 19)
 - [ ] Lucas to write up the platform difference and how it affects results (Dec 19)
 - [ ] Amanda and Lucas to rerun the affected paired replications and confidence intervals (Dec 22)

@@ -212,3 +212,51 @@ No meeting because of midterms. Instead:
 - [ ] Everyone votes in the availability poll
 - [ ] Review and merge PRs #434 and #440 to #446
 - [ ] Go through the Release 1 feedback and give each documentation item an owner
+
+## 2026-12-05: Iteration 6 check-in
+
+**Format:** Not recorded
+**Attendance:** Everyone
+
+### Notes
+- On Dec 1, three stacked branches didn't reach main, and Amanda had to re-land them in #487 (merged Dec 2). From now on, stacked PRs are merged in dependency order, base branch first.
+- Discussed turning on GitHub's "Automatically delete head branches". It goes on once we've checked it doesn't break active stacked PRs.
+- Review rules have drifted (approval only; two approvals and two comments; a second reviewer over the size limit). The standard rules get written down in the repository instead of decided per PR, and PRs over the size limit still need an extra reviewer.
+- Dependabot PRs keep failing CI until someone fixes them by hand. Priyesh fixed #505 (lock-file rename) and #506 (Recharts test fixture). Dependabot PRs are now part of the normal review workflow, and a CI failure from a dependency update is looked into and written up before merging, so the work doesn't keep falling on Priyesh.
+- CI still takes 15 minutes or more (raised Nov 22).
+- First Release 1 feedback fixes merged today: #490 (rate limiting) and #492 (unused modules). The rest are tracked in the Release 1 feedback sheet.
+
+### Action items
+- [ ] Amanda to document the merge order for stacked PRs (Dec 9)
+- [ ] Priyesh to check and turn on automatic head-branch deletion (Dec 9)
+- [ ] Amanda and Priyesh to write down the standard PR approval rules (Dec 11)
+- [ ] Priyesh to write a short checklist for Dependabot PRs (Dec 12)
+- [ ] Amanda to set up a rotation for reviewing Dependabot PRs (Dec 12)
+- [ ] Lucas to find the CI jobs that push runs past 15 minutes (Dec 16)
+- [ ] Find tests to run in parallel and CI steps to remove (next sprint)
+
+## 2026-12-16: Iteration 6 wrap-up
+
+**Format:** Not recorded
+**Attendance:** Everyone
+
+### Notes
+- Release 1 feedback fixes went in as separate PRs: #490 and #492 (Dec 5), #522 and #524 (Dec 10), #530 and #534 (Dec 13). On Dec 13 Priyesh said everything should be resolved and asked everyone to recheck with Claude. One shared pass over the feedback sheet would have confirmed it once instead of everyone checking separately.
+- The Release 1 feedback sheet is the single source of truth. Before calling feedback resolved, we review it together, checking each fix against the original feedback and not just that its PR merged.
+- Keyed random draws gave different results on Apple Silicon than on Linux and Windows (found Dec 14; fixed in #544, merged Dec 15). It came up the same week as the paired replications and confidence intervals, so it should have been shared sooner. Platform-dependent behaviour gets announced to everyone working on related analyses, and results from different operating systems aren't compared until that's been checked.
+- The stacked-PR problem came up again with #511/#512 and #549/#550.
+- Christopher's review comments on #511 and #512 went about a week without answers, and his Dec 15 message asking if anyone needed help came right at the deadline. Amanda was also blocked by his PRs in Iteration 5. Blockers get raised as soon as they come up, PR authors answer review comments promptly or say when they need more time, and one-on-ones will be used to catch problems early.
+
+### Action items
+- [ ] Everyone to check the Release 1 feedback sheet and confirm every item is resolved (Dec 17)
+- [ ] Priyesh to add each item's PR link and status to the sheet (Dec 17)
+- [ ] Amanda to book a 15-minute feedback review at the midpoint of each sprint (next sprint)
+- [ ] Lucas to confirm CLAUDE.md matches the agreed rules (Dec 18)
+- [ ] Priyesh to confirm the cause of the keyed draw difference is covered by #544 (Dec 19)
+- [ ] Lucas to write up the platform difference and how it affects results (Dec 19)
+- [ ] Amanda and Lucas to rerun the affected paired replications and confidence intervals (Dec 22)
+- [ ] Agree on how to announce reproducibility issues (next sprint)
+- [ ] Amanda to hold a one-on-one with Christopher about blockers (Dec 17)
+- [ ] Christopher to answer the remaining comments on #511 and #512 (Dec 17; #511 was merged into the #469 branch with review fixes on Dec 16)
+- [ ] Amanda and Christopher to agree on response times for reviews and blockers (Dec 18)
+- [ ] Add a quick blocker check to stand-ups (next sprint)

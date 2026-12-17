@@ -4,6 +4,7 @@
 - [Sprint 3](#sprint-3)
 - [Sprint 4](#sprint-4)
 - [Sprint 5](#sprint-5)
+- [Sprint 6](#sprint-6)
 ---
 
 ## Sprint 1
@@ -456,3 +457,76 @@ See the [Iteration 5 release](https://github.com/team-exception-handlers/Transit
 The chart counts the 101 issues on the Iteration 5 milestone (pull requests left out), from the start of the sprint to the last merge on December 2. It starts at 99 because #89 and #192 were closed before the sprint began. Only four issues closed in the first three days, while the Iteration 4 PRs (#341 to #344) were merged. Most of the drop came from November 21 to 23 (outcome records, metrics, the delay chart, sources and the rule check) and on November 26 (parameters, presets and passenger matching). It stayed flat from November 28 to 30, then dropped on December 1 (the documentation, export and dual-series chart) and December 2 (the stories whose demo steps passed, the US-4.3 tasks and the re-landed PRs). Of the 25 issues still open, 5 are stories (US-6.1, US-6.2, US-6.3, US-6.6 and US-6.7), 14 are Release 2 tasks still to do, 3 are the performance tasks (#412 to #414), 2 are the US-1.4 tasks (#393, #394) and one is the one-hop bug (#399).
 
 <img width="640" height="480" alt="Iteration 5 burndown chart" src="https://github.com/user-attachments/assets/af98d08d-1831-472b-bf66-d8d14532d15f" />
+
+## Sprint 6
+
+**Due:** December 15, 2026. The last pull request was merged that evening at 11:37 PM ([#550](https://github.com/team-exception-handlers/TransitSync/pull/550)). No `Iteration_6` tag or release has been created yet.
+
+### Overall summary
+
+Sprint 6 finished most of the Release 2 results work left over from Sprint 5 and added five new features. The Results view now has a connection outcome statistics panel, a connection time histogram with percentile markers and a second strategy overlay, a helped versus harmed breakdown, and results by time of day with a band filter. The Compare view can now pick which holding strategy to compare against no holding, shows confidence ranges for both, and shows the difference between them, backed by a new paired comparison endpoint. New this sprint: a full service day can be simulated and played back (US-8.1), a parameter sensitivity sweep with a tornado chart (US-9.1), an example picker and a "how it works" guide with help text on every control (US-11.1), and a summary board at the top of Compare with the headline result (US-12.1). The station view got a legend for passengers and trains. On the back end, the API now has a rate limit, run slots and a time limit, the one-hop operating rule refuses holds in real runs, the two sides of a comparison run in parallel worker processes, keyed random draws are compiled for full-day runs and give the same values on every platform, app logs show up in Docker, and CI fails when the benchmark slows down. Following the Release 1 feedback, we removed the simulator code that only tests used, renamed the front-end files to kebab-case with an ESLint rule to keep them that way, filled the AI_USAGE gaps and wrote the Deployment page.
+
+### Velocity and contractor estimate
+
+**Did we accomplish what we planned?** Mostly. The [Iteration 6 milestone](https://github.com/team-exception-handlers/TransitSync/milestone/6) has 32 issues, and 26 are closed. Counting the Sprint 5 leftovers and the Epic 12 tasks that were never put on a milestone, 34 task issues were closed this sprint, for 60.5 estimated hours. Five stories were closed, 17 story points: US-6.5 (#292), US-8.1 (#449), US-9.1 (#454), US-11.1 (#471) and US-12.1 (#476). 34 pull requests from the team and 12 Dependabot updates were merged into `main` between December 3 and 15.
+
+**What slipped?**
+- US-6.1 (#269), US-6.2 (#274), US-6.3 (#281) and US-6.6 (#298) have all their original tasks closed, but the stories are still open until their demo steps are checked. US-6.2 also gained two new tasks: passengers capped at the run end in each time bucket (#545) and fitting replication requests within the API time limit (#546, unassigned).
+- Saving and loading named scenarios (US-10.1, #468 and #469): PRs #511 and #512 have been open since December 6 and are not merged.
+- US-6.7 (#303) still waits on the CSV download task (#306).
+- Performance: #412 to #414 are still open. PR #515 compiled the keyed draws as a step toward the 30 s full-day target (#414).
+- US-1.4 (#6) is still open for a second sprint. Its tasks #393 and #394 were never assigned.
+- US-7.3 (result ranges, #326 to #333) was not started.
+- Most of the results work landed at the end: 5 PRs were merged on the evening of December 14 and 8 more on December 15, the last at 11:37 PM.
+- #503 (kebab-case rename) is still open even though the rename was done in #534 under #533, so it can be closed as a duplicate.
+
+**Was anything done early?** The examples and onboarding guide (US-11.1, #502) were merged on December 5 and the full service day (US-8.1, #507) on December 6. The connection time distribution (US-6.5) closed on December 10, and the sensitivity back end (#514) was merged on December 9, so the chart could follow on the 14th.
+
+**Contractor estimate:** about 110.5 hours at a junior contractor rate of $50/h CAD, for a total of **$5,525**. Task rows come from the estimates on each closed task issue. The other rows are estimated per task because time was not tracked this sprint.
+
+| Area | Est. hours | Cost |
+|---|---:|---:|
+| Results and comparison tasks (outcome statistics, holding versus no holding comparison, helped versus harmed, connection time distribution, results by time of day, export) | 39 | $1,950 |
+| New feature tasks (full service day, parameter sensitivity, examples and guide, simulation summary) | 21.5 | $1,075 |
+| API rate limit, run slots and time limit, and the Security page | 4 | $200 |
+| Refactoring from the Release 1 feedback (unused simulator modules, station topology at startup, kebab-case file names) | 5 | $250 |
+| [LLL] work (parallel comparison workers, compiled keyed draws) | 8 | $400 |
+| Logging in Docker, benchmark fix, CI slowdown check and platform-identical keyed draws | 6 | $300 |
+| Dependabot setup fixes and dependency updates | 4 | $200 |
+| Documentation (AI_USAGE, Deployment, Release 1 feedback rules, Design Patterns, Performance, Mathematical Foundations, Security, Architecture, Logging and Naming Conventions pages) | 8 | $400 |
+| Code review (34 merged team PRs) | 12 | $600 |
+| Planning and the Sprint 6 wiki section | 3 | $150 |
+| **Total** | **110.5** | **$5,525** |
+
+### Retrospective
+
+**TODO:** add the Iteration 6 retrospective board link and the went well, went wrong and improvements points.
+
+### Refactoring Summary
+| Refactoring Type | Commit | Reason |
+|---|---|---|
+| Remove Dead Code | [Commit](https://github.com/team-exception-handlers/TransitSync/commit/5aaefe88998e96ea780e515365609c2fec67524f) | The Release 1 feedback pointed out simulator modules that only tests used (#491). The run time sampler and the train generator were deleted with their tests, since the API builds trains from the timetable. The three tests that borrowed the generator now use a small test helper. |
+| Remove Dead Code / Move Function | [Commit](https://github.com/team-exception-handlers/TransitSync/commit/1318e87be7b86b78f6d315f3a74c8b8244643d04) | `simulator/network.py` was still imported only by tests (#523). The API now uses it at startup to check that each selectable connection's two platforms share a transfer corridor, so a bad connection fails at startup instead of mid-run, and the other unused files were removed. |
+| Rename File | [Commit](https://github.com/team-exception-handlers/TransitSync/commit/6d3fc48a6c3d8913ac6bcb1b4466a197b5bdba2f) | Front-end file names mixed PascalCase and kebab-case, against the Naming Conventions page (#533). 55 files were renamed with `git mv` and their imports updated, and an ESLint rule now fails CI on a file or folder name that isn't kebab-case. |
+
+### Breakdown by individual
+
+No `Iteration_6` release has been created yet. The table below covers the pull requests opened or merged between December 3 and 15, plus documentation.
+
+| Member | Contribution | Issues and PRs |
+|---|---|---|
+| Priyesh | Added full service day runs and playback (US-8.1), the simulation summary and summary board in Compare (US-12.1), the sensitivity chart, and the station map legend. Added the API rate limit, run slots and time limit and rewrote the Security page. Fixed the one-hop rule, removed the test-only simulator modules and checked the station topology at startup. Kept Dependabot working, filled the AI_USAGE gaps, added the Release 1 feedback rules and wiki checker, and wrote the Deployment page. | #378, #383, #399, #450 to #452, #455, #477 to #480, #482, #489, #491, #523, #529, PR #490, PR #492, PR #504 to PR #508, PR #510, PR #519, PR #522, PR #524, PR #528, PR #530 to PR #532, PR #536, PR #537 |
+| Darcy | [LLL] Ran both sides of a comparison in parallel worker processes. | #334, PR #526 |
+| Amanda | Built the paired comparison endpoint with each strategy's time to depart and confidence intervals, then the confidence ranges, strategy selector and difference summary in Compare (US-6.2). Updated the Design Patterns, Performance, Mathematical Foundations, Security and Architecture wiki pages. | #276 to #278, #280, #545, PR #539, PR #541, PR #548 to PR #550 |
+| Ria | Built the parameter sensitivity back end (US-9.1): the parameter ranges, the one-at-a-time sweep runner and the results endpoint. | #463 to #465, PR #514 |
+| Lucas | Built the connection time histogram with percentile markers and the strategy overlay (US-6.5), then the helped versus harmed display and magnitude breakdown (US-6.3). | #282, #283, #292 to #297, PR #481, PR #513, PR #540 |
+| Derek | [LLL] Compiled the keyed prediction-error draws to speed up full-day runs. The other performance tasks are still open. | #412 to #414, PR #515 |
+| Oussama | Built results by time of day (US-6.6): the breakdown chart, band filter, bucketing and the time-of-day statistics in the run results endpoint. | #299 to #302, PR #547 |
+| Chris | Opened PRs for saving run settings under a name and listing, loading and deleting saved scenarios (US-10.1) on December 6. They are not merged yet. | #306, #468, #469, PR #511, PR #512 |
+| Mustafa | Added the connection outcome statistics panel with value formatting and units to Results (US-6.1). | #270, #271, PR #527 |
+| Gur | Built the examples and onboarding guide (US-11.1): the example picker with a "bad day" scenario, the "how it works" panel and help text on the controls. | #386, #472 to #474, PR #502 |
+| Samuel | Renamed the front-end files to kebab-case and enforced it with ESLint. Added app logs in Docker, logging from the comparison workers, fixed the benchmark's startup runs and made CI fail on a slowdown. Made keyed normal draws identical on every platform. Updated the Logging, Performance and Naming Conventions pages and wrote the Sprint 6 wiki section. | #525, #533, #535, #543, PR #534, PR #538, PR #544 |
+
+The chart counts 47 issues: the 32 on the Iteration 6 milestone and the 15 Iteration 5 issues still open when the sprint started. It starts at 41 because #503 and #523 were opened during the sprint and #305, #439, #483 and #485 were closed on the evening of December 2, when the last Sprint 5 PRs were re-landed. Progress was steady in the first week (onboarding, full day, the distribution and the one-hop fix), then flat from December 12 to 14 while the results and summary PRs were in review, and most of the rest closed on December 15. Of the 14 issues still open, 5 are stories (US-6.1, US-6.2, US-6.3, US-6.6 and US-6.7), 3 are the performance tasks (#412 to #414), 2 are the saved scenario tasks (#468, #469), 2 are the US-1.4 tasks (#393, #394), one is the CSV download (#306) and one is the duplicate rename issue (#503). The Epic 12 tasks and #278, #293 and #455 were never put on a milestone, so they are not in the chart.
+
+<img width="640" height="480" alt="Iteration 6 burndown chart" src="https://github.com/user-attachments/assets/366c1b8f-67ab-4a07-9973-200eea1398ef" />

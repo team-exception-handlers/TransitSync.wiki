@@ -500,7 +500,28 @@ Sprint 6 finished most of the Release 2 results work left over from Sprint 5 and
 
 ### Retrospective
 
-**TODO:** add the Iteration 6 retrospective board link and the went well, went wrong and improvements points.
+Full board: [Iteration 6 retrospective](https://www.reetro.app/board/6ad0d8404566b2826f90636c/6b245ca75af7c5e9c86aa7e3)
+
+**What went well?**
+- The Release 1 feedback was fixed properly: the API rate limit, removing dead code, the kebab-case ESLint rule and the Deployment page.
+- The iteration doc and dependency graph were posted on day 1 with independent tasks, and the Iteration 7 doc was already out on December 15.
+- PRs said how many reviewers they needed based on their size, and reviews were quick.
+- Early merges like US-11.1 (December 5) and the full service day (December 6) kept the first week moving.
+- New CI checks catch regressions on their own: the file-name lint rule and the benchmark slowdown check.
+- People asked in the channel who needed help before the deadline.
+
+**What went wrong?**
+- Most merges were left for deadline day: 8 PRs merged on December 15, the last at 11:37 PM.
+- Some PRs sat for days after review. #511 and #512 have been open since December 6.
+- Tasks were carried over with nobody assigned. #393 and #394 are on their second sprint, and #546 has no owner.
+- Large PRs needed two reviewers on the last day (#539, #548).
+- Some review requests asked for an approval only, with no comments.
+
+**What improvements will we make?**
+- Put every task we work on into the iteration milestone. The Epic 12 tasks, #278, #293 and #455 weren't in it, so the burndown missed them.
+- Close a story as soon as its last task merges and its demo steps pass. US-6.1, 6.2, 6.3 and 6.6 have all their tasks done but are still open.
+- Test anything that uses random numbers on both a Mac and Linux or Windows. We only found the Apple Silicon draw difference (#543) by accident.
+- Reviews should show we read the change, not just approve it.
 
 ### Refactoring Summary
 | Refactoring Type | Commit | Reason |

@@ -219,7 +219,7 @@ No meeting because of midterms. Instead:
 **Attendance:** Everyone
 
 ### Notes
-- On Dec 1, three stacked branches didn't reach main, and Amanda had to re-land them in #487 (merged Dec 2). From now on, stacked PRs are merged in dependency order, base branch first.
+- On Dec 1, three stacked branches didn't reach main, and Amanda had to re-land them in #487 and #488 (merged Dec 2). From now on, stacked PRs are merged in dependency order, base branch first.
 - Discussed turning on GitHub's "Automatically delete head branches". It goes on once we've checked it doesn't break active stacked PRs.
 - Review rules have drifted (approval only; two approvals and two comments; a second reviewer over the size limit). The standard rules get written down in the repository instead of decided per PR, and PRs over the size limit still need an extra reviewer.
 - Dependabot PRs keep failing CI until someone fixes them by hand. Priyesh fixed #505 (lock-file rename) and #506 (Recharts test fixture). Dependabot PRs are now part of the normal review workflow, and a CI failure from a dependency update is looked into and written up before merging, so the work doesn't keep falling on Priyesh.
@@ -244,19 +244,19 @@ No meeting because of midterms. Instead:
 - Release 1 feedback fixes went in as separate PRs: #490 and #492 (Dec 5), #522 and #524 (Dec 10), #530 and #534 (Dec 13). On Dec 13 Priyesh said everything should be resolved and asked everyone to recheck with Claude. One shared pass over the feedback sheet would have confirmed it once instead of everyone checking separately.
 - The Release 1 feedback sheet is the single source of truth. Before calling feedback resolved, we review it together, checking each fix against the original feedback and not just that its PR merged.
 - Keyed random draws gave different results on Apple Silicon than on Linux and Windows (found Dec 14; fixed in #544, merged Dec 15). It came up the same week as the paired replications and confidence intervals, so it should have been shared sooner. Platform-dependent behaviour gets announced to everyone working on related analyses, and results from different operating systems aren't compared until that's been checked.
-- The stacked-PR problem came up again with #511/#512 and #549/#550.
+- Stacked PRs came up again: #512 is still stacked on #511's branch, so it waits on #511 to merge. #549 and #550 were stacked too, but both were merged into main in order.
 - Christopher's review comments on #511 and #512 went about a week without answers, and his Dec 15 message asking if anyone needed help came right at the deadline. Amanda was also blocked by his PRs in Iteration 5. Blockers get raised as soon as they come up, PR authors answer review comments promptly or say when they need more time, and one-on-ones will be used to catch problems early.
 
 ### Action items
 - [ ] Everyone to check the Release 1 feedback sheet and confirm every item is resolved (Dec 17)
 - [ ] Priyesh to add each item's PR link and status to the sheet (Dec 17)
 - [ ] Amanda to book a 15-minute feedback review at the midpoint of each sprint (next sprint)
-- [ ] Lucas to confirm CLAUDE.md matches the agreed rules (Dec 18)
+- [ ] Lucas to confirm AGENTS.md matches the agreed rules (Dec 18)
 - [ ] Priyesh to confirm the cause of the keyed draw difference is covered by #544 (Dec 19)
 - [ ] Lucas to write up the platform difference and how it affects results (Dec 19)
 - [ ] Amanda and Lucas to rerun the affected paired replications and confidence intervals (Dec 22)
 - [ ] Agree on how to announce reproducibility issues (next sprint)
 - [ ] Amanda to hold a one-on-one with Christopher about blockers (Dec 17)
-- [ ] Christopher to answer the remaining comments on #511 and #512 (Dec 17; #511 was merged into the #469 branch with review fixes on Dec 16)
+- [ ] Christopher to answer the remaining comments on #511 and #512 (Dec 17; Christopher pushed review fixes to both on Dec 16, and both are still open)
 - [ ] Amanda and Christopher to agree on response times for reviews and blockers (Dec 18)
 - [ ] Add a quick blocker check to stand-ups (next sprint)

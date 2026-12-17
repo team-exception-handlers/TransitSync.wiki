@@ -460,7 +460,7 @@ The chart counts the 101 issues on the Iteration 5 milestone (pull requests left
 
 ## Sprint 6
 
-**Due:** December 15, 2026. The last pull request was merged that evening at 11:37 PM ([#550](https://github.com/team-exception-handlers/TransitSync/pull/550)). No `Iteration_6` tag or release has been created yet.
+**Due:** December 15, 2026. The last pull request was merged that evening at 11:37 PM, and the `Iteration_6` tag is on that merge to `main` ([#550](https://github.com/team-exception-handlers/TransitSync/pull/550)).
 
 ### Overall summary
 
@@ -532,7 +532,7 @@ Full board: [Iteration 6 retrospective](https://www.reetro.app/board/6ad0d840456
 
 ### Breakdown by individual
 
-No `Iteration_6` release has been created yet. The table below covers the pull requests opened or merged between December 3 and 15, plus documentation.
+See the [Iteration 6 release](https://github.com/team-exception-handlers/TransitSync/releases/tag/Iteration_6) for the generated list of pull requests. The table below covers the pull requests opened or merged between December 3 and 15, plus documentation.
 
 | Member | Contribution | Issues and PRs |
 |---|---|---|
